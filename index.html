@@ -301,38 +301,48 @@ function importData(){
 }
 
 
+
+let eaOverall = null;
+
 async function loadEAData(){
  try{
   const response = await fetch("data.json?t=" + Date.now());
-  if(!response.ok) throw new Error("Veri alınamadı");
+  if(!response.ok) throw new Error("EA verisi alınamadı");
 
   const ea = await response.json();
 
   data.club = ea.club?.name || data.club;
+
+  eaOverall = Array.isArray(ea.overall)
+   ? ea.overall[0]
+   : null;
 
   const members = ea.players?.members || [];
 
   if(members.length){
    data.players = members.map((p,i)=>({
     id: "ea-" + i,
-    name: p.proName || p.name || "Oyuncu",
+    name: p.name || p.proName || "Oyuncu",
     position: p.favoritePosition || "Belirtilmedi",
     matches: Number(p.gamesPlayed) || 0,
     goals: Number(p.goals) || 0,
     assists: Number(p.assists) || 0,
-    motm: Number(p.manOfTheMatch) || 0
+    motm: Number(p.manOfTheMatch) || 0,
+    rating: Number(p.ratingAve) || 0,
+    passes: Number(p.passesMade) || 0,
+    passRate: Number(p.passSuccessRate) || 0,
+    tackles: Number(p.tacklesMade) || 0
    }));
   }
 
   renderAll();
+  console.log("EA verileri yüklendi.");
 
-  console.log("EA verileri başarıyla yüklendi.");
  }catch(error){
-  console.error("EA verileri yüklenemedi:",error);
+  console.error("EA bağlantı hatası:",error);
  }
 }
 
-loadEAData();
 
 renderAll();
 </script>
