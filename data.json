@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-16T23:05:47.184503+00:00",
+  "updatedAt": "2026-12-16T23:47:53.311888+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1253,19 +1253,19 @@
       {
         "name": "GGAkhilleus",
         "proPos": "25",
-        "gamesPlayed": "87",
-        "goals": "87",
+        "gamesPlayed": "88",
+        "goals": "89",
         "assists": "42",
-        "manOfTheMatch": "20",
+        "manOfTheMatch": "21",
         "ratingAve": "7.8",
-        "prevGoals": "3",
+        "prevGoals": "2",
         "favoritePosition": "forward"
       },
       {
         "name": "Canovic1905",
         "proPos": "25",
-        "gamesPlayed": "177",
-        "goals": "240",
+        "gamesPlayed": "178",
+        "goals": "241",
         "assists": "70",
         "manOfTheMatch": "40",
         "ratingAve": "7.8",
@@ -1429,7 +1429,7 @@
       {
         "name": "yusufcuheryildiz",
         "proPos": "5",
-        "gamesPlayed": "72",
+        "gamesPlayed": "73",
         "goals": "12",
         "assists": "14",
         "manOfTheMatch": "3",
@@ -1528,9 +1528,9 @@
       {
         "name": "c1garanzinho",
         "proPos": "14",
-        "gamesPlayed": "947",
+        "gamesPlayed": "948",
         "goals": "140",
-        "assists": "449",
+        "assists": "450",
         "manOfTheMatch": "37",
         "ratingAve": "7.1",
         "prevGoals": "0",
@@ -2689,7 +2689,7 @@
           "details": {
             "name": "Yam Yam FC",
             "clubId": 52289,
-            "regionId": 4539733,
+            "regionId": 5457221,
             "teamId": 181,
             "customKit": {
               "stadName": "1. Kademe Stady",
@@ -4159,7 +4159,7 @@
       "matchId": "249394829360105",
       "timestamp": 1797117390,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "days"
       },
       "clubs": {
