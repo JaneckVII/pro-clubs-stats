@@ -300,29 +300,35 @@ function importData(){
  reader.readAsText(file);
 }
 
+
 async function loadEAData(){
  try{
   const response = await fetch("data.json?t=" + Date.now());
   if(!response.ok) throw new Error("Veri alınamadı");
+
   const ea = await response.json();
 
-  console.log("EA kulüp verileri yüklendi:", ea);
+  data.club = ea.club?.name || data.club;
 
-  if(ea.club){
-   data.club = ea.club.name || data.club;
-  }
+  const members = ea.players?.members || [];
 
-  if(Array.isArray(ea.players)){
-   data.players = ea.players;
-  }
-
-  if(Array.isArray(ea.leagueMatches)){
-   data.matches = ea.leagueMatches;
+  if(members.length){
+   data.players = members.map((p,i)=>({
+    id: "ea-" + i,
+    name: p.proName || p.name || "Oyuncu",
+    position: p.favoritePosition || "Belirtilmedi",
+    matches: Number(p.gamesPlayed) || 0,
+    goals: Number(p.goals) || 0,
+    assists: Number(p.assists) || 0,
+    motm: Number(p.manOfTheMatch) || 0
+   }));
   }
 
   renderAll();
+
+  console.log("EA verileri başarıyla yüklendi.");
  }catch(error){
-  console.error("EA verileri yüklenemedi:", error);
+  console.error("EA verileri yüklenemedi:",error);
  }
 }
 
