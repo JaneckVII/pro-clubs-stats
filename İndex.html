@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FC 27 Pro Clubs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1018;color:#f1f5f9;font-family:Arial,sans-serif}
+header{background:#111c2b;padding:22px;text-align:center;border-bottom:1px solid #263449}
+header h1{margin:0;color:#48e0a0}
+header p{color:#9aa9bc;margin:8px 0 0}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#101927}
+button{border:0;border-radius:8px;padding:10px 14px;background:#263449;color:white;cursor:pointer;font-weight:bold}
+button.active,.primary{background:#16a36b;color:white}
+button.danger{background:#a93645}
+main{max-width:1100px;margin:auto;padding:18px}
+.page{display:none}.page.active{display:block}
+h2{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card{background:#141f2e;border:1px solid #263449;border-radius:12px;padding:16px;margin-bottom:12px}
+.stat{font-size:28px;font-weight:bold;color:#48e0a0;margin-top:8px}
+.muted{color:#91a0b3;font-size:13px}
+input,select{width:100%;padding:11px;margin:5px 0 12px;border-radius:8px;border:1px solid #34445b;background:#0d1724;color:white}
+label{font-size:13px;color:#aebbd0}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #29384b;font-size:14px}
+th{color:#48e0a0}
+.tablewrap{overflow-x:auto}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.small{font-size:12px;padding:7px 9px}
+.tag{display:inline-block;padding:4px 8px;border-radius:6px;background:#24364a;font-size:12px}
+.empty{color:#91a0b3;text-align:center;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1 id="clubTitle">FC 27 PRO CLUBS</h1>
+<p>Takım İstatistik ve Performans Paneli</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Genel Bakış</button>
+<button onclick="showPage('players',this)">Oyuncular</button>
+<button onclick="showPage('matches',this)">Maçlar</button>
+<button onclick="showPage('rankings',this)">Sıralamalar</button>
+<button onclick="showPage('settings',this)">Yönetim</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+<h2>Takım Özeti</h2>
+<div class="grid" id="stats"></div>
+<div class="card">
+<h3>Son Maçlar</h3>
+<div id="recentMatches"></div>
+</div>
+<div class="card">
+<h3>Gol Krallığı</h3>
+<div id="topScorers"></div>
+</div>
+</section>
+
+<section id="players" class="page">
+<h2>Oyuncu Yönetimi</h2>
+<div class="card">
+<h3>Oyuncu Ekle / Düzenle</h3>
+<input type="hidden" id="playerId">
+<div class="formgrid">
+<div><label>Oyuncu adı</label><input id="playerName" placeholder="Oyuncu adı"></div>
+<div><label>Pozisyon</label>
+<select id="playerPosition">
+<option>ST</option><option>LW</option><option>RW</option>
+<option>CAM</option><option>CM</option><option>CDM</option>
+<option>LB</option><option>CB</option><option>RB</option><option>GK</option>
+</select></div>
+<div><label>Maç</label><input id="playerMatches" type="number" min="0" value="0"></div>
+<div><label>Gol</label><input id="playerGoals" type="number" min="0" value="0"></div>
+<div><label>Asist</label><input id="playerAssists" type="number" min="0" value="0"></div>
+<div><label>Maçın Adamı</label><input id="playerMotm" type="number" min="0" value="0"></div>
+</div>
+<button class="primary" onclick="savePlayer()">Oyuncuyu Kaydet</button>
+<button onclick="clearPlayerForm()">Temizle</button>
+</div>
+<div class="card">
+<input id="playerSearch" placeholder="Oyuncu ara..." oninput="renderPlayers()">
+<div class="tablewrap"><table>
+<thead><tr><th>Oyuncu</th><th>Pozisyon</th><th>Maç</th><th>Gol</th><th>Asist</th><th>MOTM</th><th>İşlem</th></tr></thead>
+<tbody id="playersTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="matches" class="page">
+<h2>Maç Yönetimi</h2>
+<div class="card">
+<h3>Yeni Maç Ekle</h3>
+<div class="formgrid">
+<div><label>Tarih</label><input id="matchDate" type="date"></div>
+<div><label>Rakip</label><input id="opponent" placeholder="Rakip takım"></div>
+<div><label>Bizim gol</label><input id="ourScore" type="number" min="0" value="0"></div>
+<div><label>Rakip gol</label><input id="theirScore" type="number" min="0" value="0"></div>
+</div>
+<button class="primary" onclick="addMatch()">Maçı Kaydet</button>
+</div>
+<div class="card">
+<h3>Maç Geçmişi</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Tarih</th><th>Rakip</th><th>Skor</th><th>Sonuç</th><th>İşlem</th></tr></thead>
+<tbody id="matchesTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="rankings" class="page">
+<h2>Oyuncu Sıralamaları</h2>
+<div class="card"><h3>Gol Krallığı</h3><div id="goalsRanking"></div></div>
+<div class="card"><h3>Asist Krallığı</h3><div id="assistsRanking"></div></div>
+<div class="card"><h3>Maçın Adamı Sıralaması</h3><div id="motmRanking"></div></div>
+</section>
+
+<section id="settings" class="page">
+<h2>Yönetim ve Yedekleme</h2>
+<div class="card">
+<h3>Takım Adı</h3>
+<input id="newClubName" placeholder="Yeni takım adı">
+<button class="primary" onclick="renameClub()">Takım Adını Güncelle</button>
+</div>
+<div class="card">
+<h3>Veri Yedekleme</h3>
+<p class="muted">Verilerini JSON dosyası olarak indirebilir veya daha önce aldığın yedeği yükleyebilirsin.</p>
+<button class="primary" onclick="exportData()">Yedeği İndir</button>
+<br><br>
+<label>Yedek dosyasını yükle</label>
+<input type="file" id="importFile" accept=".json">
+<button onclick="importData()">Yedeği Geri Yükle</button>
+</div>
+<div class="card">
+<h3>Veri Bilgisi</h3>
+<p class="muted">Bu sürüm verileri yalnızca kullanılan tarayıcıda saklar. Takım arkadaşlarının aynı verileri görmesi için ortak çevrimiçi veritabanı bağlantısı sonraki aşamada eklenmelidir.</p>
+</div>
+</section>
+</main>
+
+<script>
+const KEY="fc27_pro_clubs_data_v1";
+let data=JSON.parse(localStorage.getItem(KEY)||"null")||{
+ club:"FC 27 PRO CLUBS",players:[],matches:[]
+};
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ renderAll();
+}
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ renderAll();
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function clearPlayerForm(){
+ ["playerId","playerName"].forEach(id=>document.getElementById(id).value="");
+ ["playerMatches","playerGoals","playerAssists","playerMotm"].forEach(id=>document.getElementById(id).value=0);
+ document.getElementById("playerPosition").value="ST";
+}
+function savePlayer(){
+ const name=document.getElementById("playerName").value.trim();
+ if(!name)return alert("Oyuncu adını gir.");
+ const id=document.getElementById("playerId").value;
+ const p={
+  id:id||String(Date.now()),
+  name,
+  position:document.getElementById("playerPosition").value,
+  matches:+document.getElementById("playerMatches").value||0,
+  goals:+document.getElementById("playerGoals").value||0,
+  assists:+document.getElementById("playerAssists").value||0,
+  motm:+document.getElementById("playerMotm").value||0
+ };
+ const index=data.players.findIndex(x=>x.id===id);
+ if(index>=0)data.players[index]=p;else data.players.push(p);
+ clearPlayerForm();save();
+}
+function editPlayer(id){
+ const p=data.players.find(x=>x.id===id);if(!p)return;
+ document.getElementById("playerId").value=p.id;
+ document.getElementById("playerName").value=p.name;
+ document.getElementById("playerPosition").value=p.position;
+ document.getElementById("playerMatches").value=p.matches;
+ document.getElementById("playerGoals").value=p.goals;
+ document.getElementById("playerAssists").value=p.assists;
+ document.getElementById("playerMotm").value=p.motm;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function deletePlayer(id){
+ if(!confirm("Bu oyuncuyu silmek istiyor musun?"))return;
+ data.players=data.players.filter(p=>p.id!==id);save();
+}
+function addMatch(){
+ const opponent=document.getElementById("opponent").value.trim();
+ if(!opponent)return alert("Rakip takım adını gir.");
+ const match={
+  id:String(Date.now()),
+  date:document.getElementById("matchDate").value||new Date().toISOString().slice(0,10),
+  opponent,
+  ours:Math.max(0,+document.getElementById("ourScore").value||0),
+  theirs:Math.max(0,+document.getElementById("theirScore").value||0)
+ };
+ data.matches.unshift(match);
+ document.getElementById("opponent").value="";
+ document.getElementById("ourScore").value=0;
+ document.getElementById("theirScore").value=0;
+ save();
+}
+function deleteMatch(id){
+ if(!confirm("Bu maçı silmek istiyor musun?"))return;
+ data.matches=data.matches.filter(m=>m.id!==id);save();
+}
+function renameClub(){
+ const name=document.getElementById("newClubName").value.trim();
+ if(!name)return alert("Takım adını gir.");
+ data.club=name;save();
+ document.getElementById("newClubName").value="";
+}
+function result(m){
+ return m.ours>m.theirs?"Galibiyet":m.ours<m.theirs?"Mağlubiyet":"Beraberlik";
+}
+function renderHome(){
+ const wins=data.matches.filter(m=>m.ours>m.theirs).length;
+ const draws=data.matches.filter(m=>m.ours===m.theirs).length;
+ const losses=data.matches.filter(m=>m.ours<m.theirs).length;
+ const gf=data.matches.reduce((s,m)=>s+m.ours,0);
+ const ga=data.matches.reduce((s,m)=>s+m.theirs,0);
+ const pct=data.matches.length?Math.round(wins/data.matches.length*100):0;
+ const stats=[
+  ["Oynanan Maç",data.matches.length],["Galibiyet",wins],
+  ["Beraberlik",draws],["Mağlubiyet",losses],
+  ["Atılan Gol",gf],["Yenilen Gol",ga],
+  ["Gol Farkı",gf-ga],["Kazanma Oranı",pct+"%"]
+ ];
+ document.getElementById("stats").innerHTML=stats.map(s=>
+  `<div class="card"><div class="muted">${s[0]}</div><div class="stat">${s[1]}</div></div>`
+ ).join("");
+ document.getElementById("recentMatches").innerHTML=data.matches.slice(0,10).map(m=>
+  `<p>${esc(m.date)} · ${esc(m.opponent)} <b>${m.ours} - ${m.theirs}</b> <span class="tag">${result(m)}</span></p>`
+ ).join("")||'<div class="empty">Henüz maç eklenmedi.</div>';
+ const top=[...data.players].sort((a,b)=>b.goals-a.goals).slice(0,5);
+ document.getElementById("topScorers").innerHTML=top.map((p,i)=>
+  `<p>${i+1}. ${esc(p.name)} <b>${p.goals} gol</b></p>`
+ ).join("")||'<div class="empty">Henüz oyuncu eklenmedi.</div>';
+}
+function renderPlayers(){
+ const q=(document.getElementById("playerSearch")?.value||"").toLowerCase();
+ const list=data.players.filter(p=>p.name.toLowerCase().includes(q));
+ document.getElementById("playersTable").innerHTML=list.map(p=>
+ `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.position)}</td><td>${p.matches}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.motm}</td><td><div class="actions"><button class="small" onclick="editPlayer('${p.id}')">Düzenle</button><button class="small danger" onclick="deletePlayer('${p.id}')">Sil</button></div></td></tr>`
+ ).join("")||'<tr><td colspan="7" class="empty">Oyuncu bulunamadı.</td></tr>';
+}
+function renderMatches(){
+ document.getElementById("matchesTable").innerHTML=data.matches.map(m=>
+ `<tr><td>${esc(m.date)}</td><td>${esc(m.opponent)}</td><td><b>${m.ours} - ${m.theirs}</b></td><td>${result(m)}</td><td><button class="small danger" onclick="deleteMatch('${m.id}')">Sil</button></td></tr>`
+ ).join("")||'<tr><td colspan="5" class="empty">Henüz maç eklenmedi.</td></tr>';
+}
+function ranking(key){
+ const list=[...data.players].sort((a,b)=>b[key]-a[key]);
+ return list.map((p,i)=>`<p>${i+1}. ${esc(p.name)} <b>${p[key]}</b></p>`).join("")||'<div class="empty">Henüz veri yok.</div>';
+}
+function renderRankings(){
+ document.getElementById("goalsRanking").innerHTML=ranking("goals");
+ document.getElementById("assistsRanking").innerHTML=ranking("assists");
+ document.getElementById("motmRanking").innerHTML=ranking("motm");
+}
+function renderAll(){
+ document.getElementById("clubTitle").textContent=data.club;
+ renderHome();renderPlayers();renderMatches();renderRankings();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="fc27-takim-yedegi.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(){
+ const file=document.getElementById("importFile").files[0];
+ if(!file)return alert("Önce yedek dosyasını seç.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const incoming=JSON.parse(reader.result);
+   if(!incoming||!Array.isArray(incoming.players)||!Array.isArray(incoming.matches))throw Error();
+   data={club:incoming.club||"FC 27 PRO CLUBS",players:incoming.players,matches:incoming.matches};
+   save();alert("Yedek başarıyla yüklendi.");
+  }catch(e){alert("Dosya geçerli bir FC 27 yedeği değil.");}
+ };
+ reader.readAsText(file);
+}
+renderAll();
+</script>
+</body>
+</html>
