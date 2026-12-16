@@ -299,6 +299,35 @@ function importData(){
  };
  reader.readAsText(file);
 }
+
+async function loadEAData(){
+ try{
+  const response = await fetch("data.json?t=" + Date.now());
+  if(!response.ok) throw new Error("Veri alınamadı");
+  const ea = await response.json();
+
+  console.log("EA kulüp verileri yüklendi:", ea);
+
+  if(ea.club){
+   data.club = ea.club.name || data.club;
+  }
+
+  if(Array.isArray(ea.players)){
+   data.players = ea.players;
+  }
+
+  if(Array.isArray(ea.leagueMatches)){
+   data.matches = ea.leagueMatches;
+  }
+
+  renderAll();
+ }catch(error){
+  console.error("EA verileri yüklenemedi:", error);
+ }
+}
+
+loadEAData();
+
 renderAll();
 </script>
 </body>
