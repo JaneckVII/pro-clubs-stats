@@ -1,3 +1,4 @@
+
 name: Update Abrakadabra Esp EA Data
 
 on:
@@ -21,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch FC 27 data
+      - name: Fetch FC 27 data and archive friendlies
         shell: bash
         run: |
           python - <<'PY'
@@ -29,6 +30,8 @@ jobs:
           import urllib.request
           import urllib.parse
           import urllib.error
+          import hashlib
+          import os
           from datetime import datetime, timezone
 
           base = "https://proclubs.ea.com/api/fc"
@@ -38,9 +41,7 @@ jobs:
           headers = {
               "Accept": "application/json",
               "Accept-Language": "en-US,en;q=0.9",
-              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
-              "sec-ch-ua": '"Google Chrome";v="141", "Not?A_Brand";v="8", "Chromium";v="141"',
-              "sec-fetch-site": "same-origin",
+              "User-Agent": "Mozilla/5.0",
               "Referer": "https://www.ea.com/"
           }
 
@@ -48,13 +49,11 @@ jobs:
               params["platform"] = platform
               url = base + "/" + endpoint + "?" + urllib.parse.urlencode(params)
               request = urllib.request.Request(url, headers=headers)
-
               try:
                   with urllib.request.urlopen(request, timeout=40) as response:
                       return json.loads(response.read().decode("utf-8"))
               except urllib.error.HTTPError as error:
                   print("EA API error:", error.code, error.reason)
-                  print("Endpoint:", endpoint)
                   raise
 
           data = {
@@ -88,11 +87,75 @@ jobs:
           with open("data.json", "w", encoding="utf-8") as file:
               json.dump(data, file, ensure_ascii=False, indent=2)
 
+          archive_file = "friendly_matches.json"
+
+          if os.path.exists(archive_file):
+              with open(archive_file, "r", encoding="utf-8") as file:
+                  archive = json.load(file)
+          else:
+              archive = {"updatedAt": None, "matches": []}
+
+          if isinstance(archive, list):
+              archive = {"updatedAt": None, "matches": archive}
+
+          old_matches = archive.get("matches", [])
+          if not isinstance(old_matches, list):
+              old_matches = []
+
+          def match_key(match):
+              for key in ("matchId", "match_id", "gameId", "gameid", "id"):
+                  value = match.get(key)
+                  if value is not None:
+                      return str(value)
+
+              raw = json.dumps(match, sort_keys=True, ensure_ascii=False)
+              return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+          incoming = data["friendlyMatches"]
+          if isinstance(incoming, dict):
+              incoming = [incoming]
+          if not isinstance(incoming, list):
+              incoming = []
+
+          saved = {}
+          for match in old_matches:
+              if isinstance(match, dict):
+                  saved[match_key(match)] = match
+
+          added = 0
+          for match in incoming:
+              if isinstance(match, dict):
+                  key = match_key(match)
+                  if key not in saved:
+                      saved[key] = match
+                      added += 1
+
+          all_matches = list(saved.values())
+
+          def match_time(match):
+              value = match.get("timestamp", 0)
+              try:
+                  return float(value)
+              except (TypeError, ValueError):
+                  return 0
+
+          all_matches.sort(key=match_time, reverse=True)
+
+          archive = {
+              "updatedAt": datetime.now(timezone.utc).isoformat(),
+              "matches": all_matches
+          }
+
+          with open(archive_file, "w", encoding="utf-8") as file:
+              json.dump(archive, file, ensure_ascii=False, indent=2)
+
           print("EA data downloaded successfully.")
+          print("New friendly matches archived:", added)
+          print("Total archived friendly matches:", len(all_matches))
           PY
 
       - name: Commit data
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: Update FC 27 club data
-          file_pattern: data.json
+          commit_message: Update FC 27 data and archive friendly matches
+          file_pattern: data.json friendly_matches.json
