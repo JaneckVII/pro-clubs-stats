@@ -167,36 +167,41 @@ function renderMatches(){
 function renderAll(){
  renderHome();renderPlayers();ranking("goals","goals");ranking("assists","assists");ranking("motm","manOfTheMatch");renderMatches();
 }
-async function loadData(){
- $("status").textContent="Yükleniyor...";
- try{
-  const r=await fetch("./data.json?time="+Date.now(),{cache:"no-store"});
-  if(!r.ok)throw Error("HTTP "+r.status);
-  data=await r.json();
-  renderAll();
-  $("updated").textContent="Son güncelleme: "+(data.updatedAt?new Date(data.updatedAt).toLocaleString("tr-TR"):"Bilinmiyor");
-  $("status").textContent="EA verileri yüklendi.";
- }catch(e){
-  $("status").textContent="Veri yüklenemedi: "+e.message;
-  $("updated").textContent="Veri yüklenemedi.";
- }
-}
-function exportBackup(){
- if(!data){alert("Önce verileri yükle.");return}
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download="abrakadabra-yedek.json";a.click();
- URL.revokeObjectURL(url);
-}
-function importBackup(){
- const file=$("backupFile").files[0];
- if(!file){alert("Önce yedek dosyasını seç.");return}
- const reader=new FileReader();
- reader.onload=()=>{
-  try{data=JSON.parse(reader.result);renderAll();alert("Yedek yüklendi.");}
-  catch(e){alert("Geçersiz JSON dosyası.");}
- };
- reader.readAsText(file);
+async function loadEAData(){
+  try{
+    const response = await fetch("data.json?t=" + Date.now(), {
+      cache: "no-store"
+    });
+    if(!response.ok) throw new Error("Veri alınamadı");
+
+    const ea = await response.json();
+
+    data.club = ea.club?.name || data.club;
+
+    const members = ea.players?.members || [];
+
+    if(members.length){
+      data.players = members.map((p,i)=>({
+        id: "ea-" + i,
+        name: p.name || "Oyuncu",
+        position: p.favoritePosition || "Belirtilmedi",
+        matches: Number(p.gamesPlayed) || 0,
+        goals: Number(p.goals) || 0,
+        assists: Number(p.assists) || 0,
+        rating: Number(p.ratingAve) || 0,
+        passes: Number(p.passesMade) || 0,
+        passAccuracy: Number(p.passSuccessRate) || 0,
+        tackles: Number(p.tacklesMade) || 0,
+        motm: Number(p.manOfTheMatch) || 0
+      }));
+    }
+
+    renderAll();
+    console.log("EA oyuncu verileri yüklendi.");
+  }catch(error){
+    console.error("EA verileri yüklenemedi:",error);
+  }
+}Text(file);
 }
 loadData();
 </script>
