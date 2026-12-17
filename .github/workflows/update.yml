@@ -46,15 +46,43 @@ jobs:
           }
 
           def get(endpoint, params):
+              params = dict(params)
               params["platform"] = platform
               url = base + "/" + endpoint + "?" + urllib.parse.urlencode(params)
               request = urllib.request.Request(url, headers=headers)
+
               try:
                   with urllib.request.urlopen(request, timeout=40) as response:
                       return json.loads(response.read().decode("utf-8"))
               except urllib.error.HTTPError as error:
                   print("EA API error:", error.code, error.reason)
                   raise
+
+          def normalize_matches(value):
+              if isinstance(value, list):
+                  return [item for item in value if isinstance(item, dict)]
+
+              if not isinstance(value, dict):
+                  return []
+
+              if isinstance(value.get("matches"), list):
+                  return [
+                      item for item in value["matches"]
+                      if isinstance(item, dict)
+                  ]
+
+              match_fields = {
+                  "matchId", "match_id", "gameId", "gameid",
+                  "timestamp", "clubs", "players"
+              }
+
+              if match_fields.intersection(value.keys()):
+                  return [value]
+
+              return [
+                  item for item in value.values()
+                  if isinstance(item, dict)
+              ]
 
           data = {
               "club": {
@@ -96,50 +124,72 @@ jobs:
               archive = {"updatedAt": None, "matches": []}
 
           if isinstance(archive, list):
-              archive = {"updatedAt": None, "matches": archive}
+              archive = {
+                  "updatedAt": None,
+                  "matches": archive
+              }
+
+          if not isinstance(archive, dict):
+              archive = {
+                  "updatedAt": None,
+                  "matches": []
+              }
 
           old_matches = archive.get("matches", [])
+
           if not isinstance(old_matches, list):
               old_matches = []
 
           def match_key(match):
-              for key in ("matchId", "match_id", "gameId", "gameid", "id"):
+              for key in (
+                  "matchId", "match_id", "gameId",
+                  "gameid", "id"
+              ):
                   value = match.get(key)
                   if value is not None:
                       return str(value)
 
-              raw = json.dumps(match, sort_keys=True, ensure_ascii=False)
-              return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+              raw = json.dumps(
+                  match,
+                  sort_keys=True,
+                  ensure_ascii=False
+              )
 
-          incoming = data["friendlyMatches"]
-          if isinstance(incoming, dict):
-              incoming = [incoming]
-          if not isinstance(incoming, list):
-              incoming = []
+              return hashlib.sha256(
+                  raw.encode("utf-8")
+              ).hexdigest()
+
+          incoming = normalize_matches(data["friendlyMatches"])
 
           saved = {}
+
           for match in old_matches:
               if isinstance(match, dict):
                   saved[match_key(match)] = match
 
           added = 0
+
           for match in incoming:
-              if isinstance(match, dict):
-                  key = match_key(match)
-                  if key not in saved:
-                      saved[key] = match
-                      added += 1
+              key = match_key(match)
+
+              if key not in saved:
+                  saved[key] = match
+                  added += 1
 
           all_matches = list(saved.values())
 
           def match_time(match):
               value = match.get("timestamp", 0)
+
               try:
                   return float(value)
               except (TypeError, ValueError):
                   return 0
 
-          all_matches.sort(key=match_time, reverse=True)
+          all_matches.sort(
+              key=match_time,
+              reverse=True
+          )
 
           archive = {
               "updatedAt": datetime.now(timezone.utc).isoformat(),
@@ -147,9 +197,15 @@ jobs:
           }
 
           with open(archive_file, "w", encoding="utf-8") as file:
-              json.dump(archive, file, ensure_ascii=False, indent=2)
+              json.dump(
+                  archive,
+                  file,
+                  ensure_ascii=False,
+                  indent=2
+              )
 
           print("EA data downloaded successfully.")
+          print("Incoming friendly matches:", len(incoming))
           print("New friendly matches archived:", added)
           print("Total archived friendly matches:", len(all_matches))
           PY
