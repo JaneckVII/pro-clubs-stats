@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#090e18;color:#f4f6fc;font-family:Arial,sans-serif}
 header{padding:25px 18px;background:linear-gradient(120deg,#123c3b,#17223e)}
-header h1{margin:0;font-size:26px;color:#48e0a0}
+header h1{margin:0;font-size:26px;color:#48e0a0;display:flex;align-items:center;gap:12px}
 header p{color:#c0ceda;margin:8px 0 0}
 main{max-width:1100px;margin:auto;padding:16px}
 nav{display:flex;gap:8px;overflow-x:auto;margin-bottom:20px;padding-bottom:5px}
@@ -49,28 +49,40 @@ label{font-size:13px;color:#aebbd0}
 .match-detail-header{text-align:center;padding:20px 10px}
 .match-score{font-size:38px;font-weight:bold;color:#48e0a0;margin:15px 0}
 .match-teams{display:flex;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap;font-size:17px;font-weight:bold}
-.match-team{max-width:40%;overflow-wrap:anywhere}
+.match-team{max-width:40%;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;gap:9px}
 .match-type{display:inline-block;background:#263b50;padding:6px 12px;border-radius:20px;color:#cbd8e8;font-size:12px}
 .team-detail-title{color:#48e0a0;margin:22px 0 10px}
 .detail-table{min-width:850px}
 .detail-table th,.detail-table td{padding:10px 8px;font-size:12px;white-space:nowrap}
 .back-button{margin-bottom:12px}
 .motm{color:#f5ce68;font-weight:bold}
+
+/* LOGO TASARIMI */
+.club-logo{width:52px;height:52px;object-fit:contain;flex-shrink:0}
+.crest{width:38px;height:38px;object-fit:contain;vertical-align:middle;flex-shrink:0}
+.crest-large{width:76px;height:76px;object-fit:contain}
+.opponent-cell{display:flex;align-items:center;gap:10px;min-width:150px}
+.match-team-name{display:block;overflow-wrap:anywhere}
 @media(max-width:600px){
  main{padding:11px}
  header{padding:20px 14px}
+ header h1{font-size:21px}
  .player-stats{gap:6px}
  .player-stat{padding:9px 3px}
  .player-stat strong{font-size:17px}
  .match-score{font-size:32px}
  .match-teams{font-size:14px}
+ .crest-large{width:62px;height:62px}
 }
 </style>
 </head>
 
 <body>
 <header>
-<h1>ABRAKADABRA ESP</h1>
+<h1>
+<img id="clubLogo" class="club-logo" alt="Abrakadabra Esp logosu">
+ABRAKADABRA ESP
+</h1>
 <p>FC 27 • PRO CLUBS</p>
 <p id="updated">Veriler yükleniyor...</p>
 </header>
@@ -178,6 +190,10 @@ label{font-size:13px;color:#aebbd0}
 const CLUB_ID="87430";
 const LOCAL_KEY="abrakadabra_fc27_manual_v1";
 
+/* EA FC CLUB LOGO CDN */
+const CREST_BASE="https://eafc24.content.easports.com/fifa/fltOnlineAssets/24B23FDE-7835-41C2-87A2-F453DFDB2E82/2024/fcweb/crests/256x256/l";
+const CREST_FALLBACK="https://media.contentapi.ea.com/content/dam/eacom/fc/pro-clubs/notfound-crest.png";
+
 let data=null;
 let localPlayers=[];
 let matchRecords=[];
@@ -188,6 +204,133 @@ const n=v=>Number(v)||0;
 const esc=v=>String(v??"-").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
+
+/*
+  Logo sıralaması:
+  1. Maç verisindeki TEAM
+  2. teamId
+  3. crestAssetId
+  4. EA yedek logosu
+*/
+function crestUrls(club,clubId){
+ const ids=[];
+ const add=value=>{
+  if(value===undefined||value===null||value==="")return;
+  const id=String(value).trim();
+  if(!id||id==="0"||id==="null"||id==="undefined")return;
+  if(!ids.includes(id))ids.push(id);
+ };
+
+ const details=club?.details||{};
+ const custom=details?.customKit||club?.customKit||{};
+
+ const info=
+  data?.info?.[clubId]||
+  data?.clubInfo?.[clubId]||
+  (clubId===CLUB_ID?data?.club:null)||
+  {};
+
+ const infoCustom=info?.customKit||{};
+
+ /* Maçta kullanılan gerçek logo kimliği önceliklidir. */
+ add(club?.TEAM);
+
+ const selected=String(
+  custom?.selectedKitType??infoCustom?.selectedKitType??"0"
+ );
+
+ const teamId=
+  club?.teamId||
+  details?.teamId||
+  info?.teamId;
+
+ const crestId=
+  custom?.crestAssetId||
+  infoCustom?.crestAssetId;
+
+ /* Özel arma seçiliyse özel arma önce denenir. */
+ if(selected==="1"){
+  add(crestId);
+  add(teamId);
+ }else{
+  add(teamId);
+  add(crestId);
+ }
+
+ return [
+  ...ids.map(id=>CREST_BASE+encodeURIComponent(id)+".png"),
+  CREST_FALLBACK
+ ];
+}
+
+function setCrest(img,club,clubId){
+ if(!img)return;
+
+ const urls=crestUrls(club,clubId);
+ let index=0;
+
+ img.onerror=()=>{
+  index++;
+  if(index<urls.length){
+   img.src=urls[index];
+  }else{
+   img.onerror=null;
+   img.style.visibility="hidden";
+  }
+ };
+
+ img.src=urls[0];
+}
+
+function crestHtml(club,clubId,large=false){
+ const urls=crestUrls(club,clubId);
+ return `<img
+  class="${large?"crest-large":"crest"}"
+  src="${esc(urls[0])}"
+  data-crest-urls="${esc(JSON.stringify(urls))}"
+  data-crest-index="0"
+  alt="${esc(club?.details?.name||club?.TEAM||"Takım logosu")}"
+  onerror="nextCrest(this)">`;
+}
+
+function nextCrest(img){
+ try{
+  const urls=JSON.parse(img.getAttribute("data-crest-urls")||"[]");
+  let index=Number(img.getAttribute("data-crest-index")||0)+1;
+
+  if(index<urls.length){
+   img.setAttribute("data-crest-index",String(index));
+   img.src=urls[index];
+  }else{
+   img.onerror=null;
+   img.style.visibility="hidden";
+  }
+ }catch(e){
+  img.onerror=null;
+  img.style.visibility="hidden";
+ }
+}
+
+function updateMainLogo(){
+ const img=$("clubLogo");
+ if(!img)return;
+
+ let ourClub=null;
+
+ if(matchRecords.length){
+  ourClub=matchRecords[0].ourTeam;
+ }
+
+ if(!ourClub){
+  ourClub={
+   details:data?.info?.[CLUB_ID]||data?.club||{},
+   teamId:data?.info?.[CLUB_ID]?.teamId,
+   customKit:data?.info?.[CLUB_ID]?.customKit
+  };
+ }
+
+ setCrest(img,ourClub,CLUB_ID);
+}
 
 try{
  const saved=JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]");
@@ -352,7 +495,12 @@ function renderMatches(){
  <tr class="match-row" onclick="openMatch(${index})">
   <td>${esc(item.type)}</td>
   <td>${esc(item.date)}</td>
-  <td>${esc(item.opponentName)}</td>
+  <td>
+   <div class="opponent-cell">
+    ${crestHtml(item.opponent,item.opponentId)}
+    <span>${esc(item.opponentName)}</span>
+   </div>
+  </td>
   <td>${item.ourGoals} - ${item.opponentGoals}</td>
  </tr>
  `).join("")||'<tr><td colspan="4">Maç verisi bulunamadı.</td></tr>';
@@ -360,6 +508,8 @@ function renderMatches(){
  $("matchNote").textContent=matchRecords.length
   ?`${matchRecords.length} maç kaydı listeleniyor. Detayları görmek için maça dokun.`
   :"EA verilerinde maç kaydı bulunamadı.";
+
+ updateMainLogo();
 }
 
 /* MAÇ DETAYINDA OYUNCU TABLOSU */
@@ -461,9 +611,15 @@ function openMatch(index){
    <span class="match-type">${esc(item.type)}</span>
    <p class="muted">${esc(item.date)}</p>
    <div class="match-teams">
-    <span class="match-team">${esc(homeName)}</span>
+    <div class="match-team">
+     ${crestHtml(item.ourTeam,CLUB_ID,true)}
+     <span class="match-team-name">${esc(homeName)}</span>
+    </div>
     <span>VS</span>
-    <span class="match-team">${esc(awayName)}</span>
+    <div class="match-team">
+     ${crestHtml(item.opponent,item.opponentId,true)}
+     <span class="match-team-name">${esc(awayName)}</span>
+    </div>
    </div>
    <div class="match-score">${item.ourGoals} - ${item.opponentGoals}</div>
    <p class="muted">Maç ID: ${esc(match.matchId||"-")}</p>
