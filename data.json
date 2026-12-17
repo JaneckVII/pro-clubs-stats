@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-17T00:37:51.762653+00:00",
+  "updatedAt": "2026-12-17T00:44:07.181990+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1275,8 +1275,8 @@
       {
         "name": "7H-MTeksen",
         "proPos": "14",
-        "gamesPlayed": "409",
-        "goals": "88",
+        "gamesPlayed": "410",
+        "goals": "89",
         "assists": "173",
         "manOfTheMatch": "94",
         "ratingAve": "7.8",
@@ -1528,12 +1528,12 @@
       {
         "name": "c1garanzinho",
         "proPos": "14",
-        "gamesPlayed": "950",
-        "goals": "140",
+        "gamesPlayed": "951",
+        "goals": "141",
         "assists": "450",
         "manOfTheMatch": "37",
         "ratingAve": "7.1",
-        "prevGoals": "0",
+        "prevGoals": "1",
         "favoritePosition": "midfielder"
       },
       {
