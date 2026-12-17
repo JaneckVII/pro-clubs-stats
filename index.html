@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abrakadabra Esp | FC 27</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090e18;color:#f4f6fc;font-family:Arial,sans-serif}
@@ -42,35 +43,40 @@ footer{text-align:center;color:#8493a9;padding:25px}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 label{font-size:13px;color:#aebbd0}
 .empty{text-align:center;color:#91a0b3;padding:22px}
-.team-header{display:flex;align-items:center;gap:14px}
-.team-logo{width:76px;height:76px;object-fit:contain;flex-shrink:0}
-.crest-small{width:36px;height:36px;object-fit:contain;vertical-align:middle;margin-right:8px}
-.opponent-cell{display:flex;align-items:center;gap:8px}
-.opponent-cell img{width:36px;height:36px;object-fit:contain;flex-shrink:0}
-@media(max-width:420px){
+.match-row{cursor:pointer;transition:background .15s}
+.match-row:hover{background:#20314a}
+.match-row td:last-child{color:#48e0a0;font-weight:bold}
+.match-detail-header{text-align:center;padding:20px 10px}
+.match-score{font-size:38px;font-weight:bold;color:#48e0a0;margin:15px 0}
+.match-teams{display:flex;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap;font-size:17px;font-weight:bold}
+.match-team{max-width:40%;overflow-wrap:anywhere}
+.match-type{display:inline-block;background:#263b50;padding:6px 12px;border-radius:20px;color:#cbd8e8;font-size:12px}
+.team-detail-title{color:#48e0a0;margin:22px 0 10px}
+.detail-table{min-width:850px}
+.detail-table th,.detail-table td{padding:10px 8px;font-size:12px;white-space:nowrap}
+.back-button{margin-bottom:12px}
+.motm{color:#f5ce68;font-weight:bold}
+@media(max-width:600px){
  main{padding:11px}
  header{padding:20px 14px}
  .player-stats{gap:6px}
  .player-stat{padding:9px 3px}
  .player-stat strong{font-size:17px}
- .team-logo{width:58px;height:58px}
- header h1{font-size:22px}
+ .match-score{font-size:32px}
+ .match-teams{font-size:14px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
-<div class="team-header">
-<img id="teamLogo" class="team-logo" alt="Abrakadabra Esp logosu">
 <h1>ABRAKADABRA ESP</h1>
-</div>
 <p>FC 27 • PRO CLUBS</p>
 <p id="updated">Veriler yükleniyor...</p>
 </header>
 
 <main>
-<nav>
+<nav id="mainNav">
 <button class="active" onclick="showPage('home',this)">Genel Bakış</button>
 <button onclick="showPage('players',this)">Oyuncular</button>
 <button onclick="showPage('matches',this)">Maçlar</button>
@@ -88,9 +94,7 @@ label{font-size:13px;color:#aebbd0}
 <div class="panel tablewrap">
 <h2>En İyi Oyuncular</h2>
 <table>
-<thead>
-<tr><th>Oyuncu</th><th>Maç</th><th>Gol</th><th>Asist</th><th>Rating</th></tr>
-</thead>
+<thead><tr><th>Oyuncu</th><th>Maç</th><th>Gol</th><th>Asist</th><th>Rating</th></tr></thead>
 <tbody id="topPlayers"></tbody>
 </table>
 </div>
@@ -106,37 +110,25 @@ label{font-size:13px;color:#aebbd0}
 <h2>Maç Geçmişi</h2>
 <div class="panel tablewrap">
 <table>
-<thead>
-<tr><th>Tür</th><th>Tarih</th><th>Rakip</th><th>Skor</th></tr>
-</thead>
+<thead><tr><th>Tür</th><th>Tarih</th><th>Rakip</th><th>Skor</th></tr></thead>
 <tbody id="matchesTable"></tbody>
 </table>
 </div>
 <p class="muted" id="matchNote"></p>
 </section>
 
+<section id="matchDetail" class="page">
+<button class="back-button" onclick="backToMatches()">← Maçlara Dön</button>
+<div id="matchDetailContent"></div>
+</section>
+
 <section id="rankings" class="page">
 <h2>Gol Sıralaması</h2>
-<div class="panel tablewrap">
-<table>
-<thead><tr><th>#</th><th>Oyuncu</th><th>Gol</th></tr></thead>
-<tbody id="goals"></tbody>
-</table>
-</div>
+<div class="panel tablewrap"><table><thead><tr><th>#</th><th>Oyuncu</th><th>Gol</th></tr></thead><tbody id="goals"></tbody></table></div>
 <h2>Asist Sıralaması</h2>
-<div class="panel tablewrap">
-<table>
-<thead><tr><th>#</th><th>Oyuncu</th><th>Asist</th></tr></thead>
-<tbody id="assists"></tbody>
-</table>
-</div>
+<div class="panel tablewrap"><table><thead><tr><th>#</th><th>Oyuncu</th><th>Asist</th></tr></thead><tbody id="assists"></tbody></table></div>
 <h2>MOTM Sıralaması</h2>
-<div class="panel tablewrap">
-<table>
-<thead><tr><th>#</th><th>Oyuncu</th><th>MOTM</th></tr></thead>
-<tbody id="motm"></tbody>
-</table>
-</div>
+<div class="panel tablewrap"><table><thead><tr><th>#</th><th>Oyuncu</th><th>MOTM</th></tr></thead><tbody id="motm"></tbody></table></div>
 </section>
 
 <section id="management" class="page">
@@ -186,49 +178,16 @@ label{font-size:13px;color:#aebbd0}
 const CLUB_ID="87430";
 const LOCAL_KEY="abrakadabra_fc27_manual_v1";
 
-const CREST_BASE="https://eafc24.content.easports.com/fifa/fltOnlineAssets/24B23FDE-7835-41C2-87A2-F453DFDB2E82/2024/fcweb/crests/256x256/l";
-const NOT_FOUND_CREST="https://media.contentapi.ea.com/content/dam/eacom/fc/pro-clubs/notfound-crest.png";
-
-let data=null,localPlayers=[];
+let data=null;
+let localPlayers=[];
+let matchRecords=[];
 
 const $=id=>document.getElementById(id);
 const n=v=>Number(v)||0;
 
 const esc=v=>String(v??"-").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
-
-function crestUrl(id){
- return id!==undefined&&id!==null&&String(id)!==""&&String(id)!=="0"
-  ?CREST_BASE+encodeURIComponent(id)+".png"
-  :NOT_FOUND_CREST;
-}
-
-function setCrestFallback(img){
- img.onerror=()=>{
-  img.onerror=null;
-  img.src=NOT_FOUND_CREST;
- };
-}
-
-function showTeamLogo(){
- const info=data?.info?.[CLUB_ID];
- const kit=info?.customKit||{};
-
- const id=String(kit.selectedKitType)==="1"
-  ?kit.crestAssetId
-  :info?.teamId;
-
- const img=$("teamLogo");
- if(!img)return;
-
- img.src=crestUrl(id);
- setCrestFallback(img);
-}
 
 try{
  const saved=JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]");
@@ -243,117 +202,103 @@ function members(){
  const ea=Array.isArray(data?.players?.members)
   ?data.players.members
   :Array.isArray(data?.players)?data.players:[];
-
  return [...ea,...localPlayers];
 }
 
 function overall(){
- return Array.isArray(data?.overall)
-  ?data.overall[0]||{}
-  :data?.overall||{};
+ return Array.isArray(data?.overall)?data.overall[0]||{}:data?.overall||{};
 }
 
 function showPage(id,btn){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll("#mainNav button").forEach(x=>x.classList.remove("active"));
  $(id).classList.add("active");
- btn.classList.add("active");
+ if(btn)btn.classList.add("active");
+}
+
+function showDetailPage(){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $("matchDetail").classList.add("active");
+ document.querySelectorAll("#mainNav button").forEach(x=>x.classList.remove("active"));
 }
 
 function renderHome(){
  const o=overall();
- const g=n(o.gamesPlayed);
- const w=n(o.wins);
+ const g=n(o.gamesPlayed),w=n(o.wins);
 
  const stats=[
- ["Maç",g],
- ["Galibiyet",w],
- ["Beraberlik",n(o.ties)],
- ["Mağlubiyet",n(o.losses)],
- ["Atılan Gol",n(o.goals)],
+ ["Maç",g],["Galibiyet",w],["Beraberlik",n(o.ties)],
+ ["Mağlubiyet",n(o.losses)],["Atılan Gol",n(o.goals)],
  ["Yenilen Gol",n(o.goalsAgainst)],
  ["Galibiyet %",g?Math.round(w/g*100)+"%":"0%"],
  ["Skill Rating",n(o.skillRating)]
  ];
 
  $("stats").innerHTML=stats.map(x=>
-  `<div class="card"><small>${x[0]}</small><strong>${x[1]}</strong></div>`
+ `<div class="card"><small>${x[0]}</small><strong>${x[1]}</strong></div>`
  ).join("");
 
- $("info").innerHTML=`
- En iyi lig: ${esc(o.bestDivision)}<br>
+ $("info").innerHTML=
+ `En iyi lig: ${esc(o.bestDivision)}<br>
  Yükselme: ${n(o.promotions)}<br>
  Küme düşme: ${n(o.relegations)}<br>
  Galibiyet serisi: ${n(o.wstreak)}<br>
  Yenilmezlik serisi: ${n(o.unbeatenstreak)}<br>
- Playoff maçları: ${n(o.gamesPlayedPlayoff)}
- `;
+ Playoff maçları: ${n(o.gamesPlayedPlayoff)}`;
 
  $("topPlayers").innerHTML=[...members()]
-  .sort((a,b)=>n(b.goals)-n(a.goals))
-  .slice(0,5)
-  .map(p=>`
-   <tr>
-    <td>${esc(p.name)}</td>
-    <td>${n(p.gamesPlayed)}</td>
-    <td>${n(p.goals)}</td>
-    <td>${n(p.assists)}</td>
-    <td>${esc(p.ratingAve)}</td>
-   </tr>
-  `).join("");
+ .sort((a,b)=>n(b.goals)-n(a.goals))
+ .slice(0,5)
+ .map(p=>`<tr>
+ <td>${esc(p.name)}</td>
+ <td>${n(p.gamesPlayed)}</td>
+ <td>${n(p.goals)}</td>
+ <td>${n(p.assists)}</td>
+ <td>${esc(p.ratingAve)}</td>
+ </tr>`).join("");
 }
 
 function renderPlayers(){
  const q=($("search").value||"").toLowerCase();
 
  const list=members().filter(p=>
-  String(p.name||"").toLowerCase().includes(q)
+ String(p.name||"").toLowerCase().includes(q)
  );
 
  $("playersList").innerHTML=list.map(p=>{
-  const manual=!!p.localId;
+ const manual=!!p.localId;
 
-  return `
-   <div class="player-card">
-    <div class="player-head">
-     <div>
-      <div class="player-name">${esc(p.name)}</div>
-      <span class="player-position">
-       ${esc(p.favoritePosition||p.proPos||"Belirtilmedi")}
-      </span>
-     </div>
-     ${manual
-      ?`<button class="danger" onclick="deleteManualPlayer('${esc(p.localId)}')">Sil</button>`
-      :""}
-    </div>
+ return `<div class="player-card">
+ <div class="player-head">
+ <div>
+ <div class="player-name">${esc(p.name)}</div>
+ <span class="player-position">${esc(p.favoritePosition||"Belirtilmedi")}</span>
+ </div>
+ ${manual?`<button class="danger" onclick="deleteManualPlayer('${esc(p.localId)}')">Sil</button>`:""}
+ </div>
 
-    <div class="player-stats">
-     <div class="player-stat"><strong>${n(p.gamesPlayed)}</strong><span>Maç</span></div>
-     <div class="player-stat"><strong>${n(p.goals)}</strong><span>Gol</span></div>
-     <div class="player-stat"><strong>${n(p.assists)}</strong><span>Asist</span></div>
-     <div class="player-stat"><strong>${n(p.ratingAve).toFixed(1)}</strong><span>Rating</span></div>
-     <div class="player-stat"><strong>${n(p.passesMade)}</strong><span>Pas</span></div>
-     <div class="player-stat"><strong>${n(p.passSuccessRate)}%</strong><span>Pas isabeti</span></div>
-     <div class="player-stat"><strong>${n(p.tacklesMade)}</strong><span>Müdahale</span></div>
-     <div class="player-stat"><strong>${n(p.manOfTheMatch)}</strong><span>MOTM</span></div>
-    </div>
-   </div>
-  `;
+ <div class="player-stats">
+ <div class="player-stat"><strong>${n(p.gamesPlayed)}</strong><span>Maç</span></div>
+ <div class="player-stat"><strong>${n(p.goals)}</strong><span>Gol</span></div>
+ <div class="player-stat"><strong>${n(p.assists)}</strong><span>Asist</span></div>
+ <div class="player-stat"><strong>${n(p.ratingAve).toFixed(1)}</strong><span>Rating</span></div>
+ <div class="player-stat"><strong>${n(p.passesMade)}</strong><span>Pas</span></div>
+ <div class="player-stat"><strong>${n(p.passSuccessRate)}%</strong><span>Pas isabeti</span></div>
+ <div class="player-stat"><strong>${n(p.tacklesMade)}</strong><span>Müdahale</span></div>
+ <div class="player-stat"><strong>${n(p.manOfTheMatch)}</strong><span>MOTM</span></div>
+ </div>
+ </div>`;
  }).join("")||'<div class="empty">Oyuncu bulunamadı.</div>';
 }
 
 function ranking(id,key){
  $(id).innerHTML=[...members()]
-  .sort((a,b)=>n(b[key])-n(a[key]))
-  .map((p,i)=>`
-   <tr>
-    <td>${i+1}</td>
-    <td>${esc(p.name)}</td>
-    <td>${n(p[key])}</td>
-   </tr>
-  `).join("");
+ .sort((a,b)=>n(b[key])-n(a[key]))
+ .map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td>${n(p[key])}</td></tr>`)
+ .join("");
 }
 
+/* MAÇ LİSTESİ */
 function renderMatches(){
  const types=[
   ["Lig",data?.leagueMatches],
@@ -361,7 +306,7 @@ function renderMatches(){
   ["Dostluk",data?.friendlyMatches]
  ];
 
- const rows=[];
+ matchRecords=[];
 
  types.forEach(([type,list])=>{
   if(!Array.isArray(list))return;
@@ -369,7 +314,6 @@ function renderMatches(){
   list.forEach(match=>{
    const clubs=match?.clubs||{};
    const ourTeam=clubs[CLUB_ID];
-
    if(!ourTeam)return;
 
    const opponentEntry=Object.entries(clubs)
@@ -379,53 +323,167 @@ function renderMatches(){
 
    const opponent=opponentEntry[1];
    const opponentName=opponent?.details?.name||"Bilinmeyen takım";
+   const ourGoals=n(ourTeam.goals);
+   const opponentGoals=n(opponent.goals);
 
-   const ourGoals=Number(ourTeam.goals);
-   const opponentGoals=Number(opponent.goals);
-
-   if(!Number.isFinite(ourGoals)||!Number.isFinite(opponentGoals))return;
-
-   const timestamp=Number(match.timestamp||ourTeam.date||0);
-
+   const timestamp=n(match.timestamp||ourTeam.date||0);
    const date=timestamp
     ?new Date(timestamp*1000).toLocaleString("tr-TR")
     :"-";
 
-   const crestId=
-    opponent.TEAM||
-    opponent?.details?.customKit?.crestAssetId||
-    opponent?.details?.teamId;
-
-   const logo=crestUrl(crestId);
-
-   rows.push({
+   matchRecords.push({
+    type,
+    match,
     timestamp,
-    html:`
-     <tr>
-      <td>${esc(type)}</td>
-      <td>${esc(date)}</td>
-      <td>
-       <div class="opponent-cell">
-        <img src="${logo}" alt=""
-         onerror="this.onerror=null;this.src='${NOT_FOUND_CREST}'">
-        <span>${esc(opponentName)}</span>
-       </div>
-      </td>
-      <td><strong>${ourGoals} - ${opponentGoals}</strong></td>
-     </tr>
-    `
+    date,
+    ourTeam,
+    opponent,
+    opponentId:opponentEntry[0],
+    opponentName,
+    ourGoals,
+    opponentGoals
    });
   });
  });
 
- rows.sort((a,b)=>b.timestamp-a.timestamp);
+ matchRecords.sort((a,b)=>b.timestamp-a.timestamp);
 
- $("matchesTable").innerHTML=rows.map(row=>row.html).join("")||
-  '<tr><td colspan="4">Maç verisi bulunamadı.</td></tr>';
+ $("matchesTable").innerHTML=matchRecords.map((item,index)=>`
+ <tr class="match-row" onclick="openMatch(${index})">
+  <td>${esc(item.type)}</td>
+  <td>${esc(item.date)}</td>
+  <td>${esc(item.opponentName)}</td>
+  <td>${item.ourGoals} - ${item.opponentGoals}</td>
+ </tr>
+ `).join("")||'<tr><td colspan="4">Maç verisi bulunamadı.</td></tr>';
 
- $("matchNote").textContent=rows.length
-  ?`${rows.length} maç kaydı listeleniyor.`
+ $("matchNote").textContent=matchRecords.length
+  ?`${matchRecords.length} maç kaydı listeleniyor. Detayları görmek için maça dokun.`
   :"EA verilerinde maç kaydı bulunamadı.";
+}
+
+/* MAÇ DETAYINDA OYUNCU TABLOSU */
+function renderTeamPlayers(clubId,teamName,playerData){
+ const players=playerData?.[clubId]||{};
+
+ const list=Object.entries(players).map(([playerId,p])=>({
+  id:playerId,
+  ...p
+ }));
+
+ list.sort((a,b)=>{
+  if(n(b.mom)!==n(a.mom))return n(b.mom)-n(a.mom);
+  return n(b.rating)-n(a.rating);
+ });
+
+ if(!list.length){
+  return `
+  <h3 class="team-detail-title">${esc(teamName)}</h3>
+  <div class="empty">Bu takım için oyuncu istatistiği bulunamadı.</div>`;
+ }
+
+ const rows=list.map(p=>{
+  const played=n(p.secondsPlayed);
+  const minutes=played?Math.floor(played/60):0;
+  const rating=p.rating!==undefined?n(p.rating).toFixed(2):"-";
+  const passMade=p.passesmade!==undefined?n(p.passesmade):"-";
+  const passAttempts=p.passattempts!==undefined?n(p.passattempts):"-";
+
+  return `<tr>
+   <td>${esc(p.playername||p.name||p.id)}</td>
+   <td>${esc(p.pos||"-")}</td>
+   <td>${rating}</td>
+   <td>${n(p.goals)}</td>
+   <td>${n(p.assists)}</td>
+   <td>${n(p.shots)}</td>
+   <td>${passMade} / ${passAttempts}</td>
+   <td>${n(p.tacklesmade)}</td>
+   <td>${n(p.tackleattempts)}</td>
+   <td>${n(p.saves)}</td>
+   <td>${minutes}</td>
+   <td>${n(p.redcards)}</td>
+   <td>${n(p.mom)===1?'<span class="motm">★ MOTM</span>':'-'}</td>
+  </tr>`;
+ }).join("");
+
+ return `
+ <h3 class="team-detail-title">${esc(teamName)} (${list.length} oyuncu)</h3>
+ <div class="panel tablewrap">
+  <table class="detail-table">
+   <thead>
+    <tr>
+     <th>Oyuncu</th>
+     <th>Pozisyon</th>
+     <th>Rating</th>
+     <th>Gol</th>
+     <th>Asist</th>
+     <th>Şut</th>
+     <th>Pas / Deneme</th>
+     <th>Müdahale</th>
+     <th>Müdahale Den.</th>
+     <th>Kurtarış</th>
+     <th>Dakika</th>
+     <th>Kırmızı</th>
+     <th>MOTM</th>
+    </tr>
+   </thead>
+   <tbody>${rows}</tbody>
+  </table>
+ </div>`;
+}
+
+/* MAÇA TIKLANINCA DETAYI AÇ */
+function openMatch(index){
+ const item=matchRecords[index];
+ if(!item)return;
+
+ const match=item.match;
+ const players=match.players||{};
+
+ const homeName=item.ourTeam?.details?.name||"ABRAKADABRA ESP";
+ const awayName=item.opponentName;
+
+ const ourPlayers=renderTeamPlayers(
+  CLUB_ID,
+  homeName,
+  players
+ );
+
+ const opponentPlayers=renderTeamPlayers(
+  item.opponentId,
+  awayName,
+  players
+ );
+
+ $("matchDetailContent").innerHTML=`
+ <div class="panel">
+  <div class="match-detail-header">
+   <span class="match-type">${esc(item.type)}</span>
+   <p class="muted">${esc(item.date)}</p>
+   <div class="match-teams">
+    <span class="match-team">${esc(homeName)}</span>
+    <span>VS</span>
+    <span class="match-team">${esc(awayName)}</span>
+   </div>
+   <div class="match-score">${item.ourGoals} - ${item.opponentGoals}</div>
+   <p class="muted">Maç ID: ${esc(match.matchId||"-")}</p>
+  </div>
+ </div>
+
+ <h2>Maç İstatistikleri</h2>
+ <p class="muted">İki takımın maçta yer alan bütün oyuncuları listelenmektedir.</p>
+
+ ${ourPlayers}
+ ${opponentPlayers}
+ `;
+
+ showDetailPage();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function backToMatches(){
+ showPage("matches",document.querySelectorAll("#mainNav button")[2]);
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function renderAll(){
@@ -442,12 +500,10 @@ async function loadData(){
 
  try{
   const r=await fetch("./data.json?time="+Date.now(),{cache:"no-store"});
-
   if(!r.ok)throw Error("HTTP "+r.status);
 
   data=await r.json();
 
-  showTeamLogo();
   renderAll();
 
   $("updated").textContent="Son güncelleme: "+
@@ -501,7 +557,7 @@ function exportBackup(){
   version:1,
   exportedAt:new Date().toISOString(),
   eaData:data,
-  localPlayers
+  localPlayers:localPlayers
  };
 
  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
@@ -532,18 +588,18 @@ function importBackup(){
    if(backup&&Array.isArray(backup.localPlayers)){
     localPlayers=backup.localPlayers;
     if(backup.eaData)data=backup.eaData;
-   }else if(backup&&backup.players){
+   }
+   else if(backup&&backup.players){
     data=backup;
-   }else{
+   }
+   else{
     throw Error("Yedek biçimi tanınmadı.");
    }
 
    saveLocal();
-
-   if(data)showTeamLogo();
-
    renderAll();
    alert("Yedek yüklendi.");
+
   }catch(e){
    alert("Yedek açılamadı: "+e.message);
   }
