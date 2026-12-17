@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: abrakadabra-ea-update
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -16,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -93,20 +99,35 @@ jobs:
                   "platform": PLATFORM
               },
               "updatedAt": now,
-              "info": get("clubs/info", {"clubIds": CLUB_ID}),
-              "overall": get("clubs/overallStats", {"clubIds": CLUB_ID}),
-              "players": get("members/stats", {"clubId": CLUB_ID}),
-              "career": get("members/career/stats", {"clubId": CLUB_ID}),
+
+              "info": get("clubs/info", {
+                  "clubIds": CLUB_ID
+              }),
+
+              "overall": get("clubs/overallStats", {
+                  "clubIds": CLUB_ID
+              }),
+
+              "players": get("members/stats", {
+                  "clubId": CLUB_ID
+              }),
+
+              "career": get("members/career/stats", {
+                  "clubId": CLUB_ID
+              }),
+
               "leagueMatches": get("clubs/matches", {
                   "clubIds": CLUB_ID,
                   "matchType": "leagueMatch",
                   "maxResultCount": "10"
               }),
+
               "friendlyMatches": get("clubs/matches", {
                   "clubIds": CLUB_ID,
                   "matchType": "friendlyMatch",
                   "maxResultCount": "10"
               }),
+
               "playoffMatches": get("clubs/matches", {
                   "clubIds": CLUB_ID,
                   "matchType": "playoffMatch",
@@ -137,16 +158,28 @@ jobs:
               old_matches = []
 
           def match_key(match):
-              for field in ("matchId", "match_id", "gameId", "gameid", "id"):
+              for field in (
+                  "matchId", "match_id", "gameId",
+                  "gameid", "id"
+              ):
                   value = match.get(field)
+
                   if value is not None:
                       return str(value)
 
               clubs = match.get("clubs", {})
-              club_ids = sorted(str(x) for x in clubs.keys()) if isinstance(clubs, dict) else []
+              club_ids = (
+                  sorted(str(x) for x in clubs.keys())
+                  if isinstance(clubs, dict)
+                  else []
+              )
 
               if match.get("timestamp") is not None and club_ids:
-                  return str(match["timestamp"]) + "_" + "_".join(club_ids)
+                  return (
+                      str(match["timestamp"])
+                      + "_"
+                      + "_".join(club_ids)
+                  )
 
               raw = json.dumps(
                   match,
@@ -154,7 +187,9 @@ jobs:
                   ensure_ascii=False
               )
 
-              return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+              return hashlib.sha256(
+                  raw.encode("utf-8")
+              ).hexdigest()
 
           incoming = normalize_matches(data["friendlyMatches"])
 
@@ -181,7 +216,10 @@ jobs:
               except (TypeError, ValueError):
                   return 0
 
-          all_matches.sort(key=match_time, reverse=True)
+          all_matches.sort(
+              key=match_time,
+              reverse=True
+          )
 
           archive = {
               "updatedAt": datetime.now(timezone.utc).isoformat(),
@@ -197,8 +235,40 @@ jobs:
           print("Total archived friendly matches:", len(all_matches))
           PY
 
-      - name: Commit data
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: Update FC 27 data and archive friendly matches
-          file_pattern: data.json friendly_matches.json
+      - name: Commit and push data
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data.json friendly_matches.json
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Update FC 27 data and archive friendly matches"
+
+          for attempt in 1 2 3; do
+            echo "Push attempt: $attempt"
+
+            git fetch origin main
+
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "Rebase failed. Please check for conflicting changes."
+              exit 1
+            fi
+
+            if git push origin HEAD:main; then
+              echo "Data successfully pushed to GitHub."
+              exit 0
+            fi
+
+            echo "Push failed. Retrying..."
+            sleep 3
+          done
+
+          echo "Could not push after 3 attempts."
+          exit 1
