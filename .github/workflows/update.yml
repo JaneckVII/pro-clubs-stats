@@ -4,7 +4,7 @@ name: Update Abrakadabra Esp EA Data
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 0 * * *"
+    - cron: "17 * * * *"
 
 permissions:
   contents: write
