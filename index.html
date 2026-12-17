@@ -271,33 +271,80 @@ function ranking(id,key){
 }
 
 function renderMatches(){
- const types=[
- ["Lig",data?.leagueMatches],
- ["Playoff",data?.playoffMatches],
- ["Dostluk",data?.friendlyMatches]
+ const clubId = "87430";
+
+ const types = [
+  ["Lig", data?.leagueMatches],
+  ["Playoff", data?.playoffMatches],
+  ["Dostluk", data?.friendlyMatches]
  ];
 
- let rows=[];
+ let rows = [];
 
- types.forEach(([type,list])=>{
-  if(Array.isArray(list)){
-   list.forEach(m=>{
-    const date=m.timestamp||m.date||m.matchDate||"-";
-    rows.push(`<tr>
-     <td>${type}</td>
-     <td>${esc(String(date).slice(0,16))}</td>
-     <td>${esc(m.opponentName||m.opponent||"EA kayıt şeması kontrol edilecek")}</td>
-     <td>-</td>
-    </tr>`);
+ types.forEach(([type, list]) => {
+  if (!Array.isArray(list)) return;
+
+  list.forEach(m => {
+   const clubs = m?.clubs || {};
+   const ourTeam = clubs[clubId];
+
+   if (!ourTeam) return;
+
+   const opponentEntry = Object.entries(clubs)
+    .find(([id]) => id !== clubId);
+
+   if (!opponentEntry) return;
+
+   const opponent = opponentEntry[1];
+
+   const opponentName =
+    opponent?.details?.name || "Bilinmeyen takım";
+
+   const ourGoals = Number(ourTeam.goals ?? 0);
+   const opponentGoals = Number(opponent.goals ?? 0);
+
+   const timestamp = Number(m.timestamp || ourTeam.date || 0);
+
+   const date = timestamp
+    ? new Date(timestamp * 1000).toLocaleString("tr-TR")
+    : "-";
+
+   const result =
+    ourGoals > opponentGoals ? "Galibiyet" :
+    ourGoals < opponentGoals ? "Mağlubiyet" :
+    "Beraberlik";
+
+   rows.push({
+    timestamp,
+    html: `
+     <tr>
+      <td>${type}</td>
+      <td>${esc(date)}</td>
+      <td>${esc(opponentName)}</td>
+      <td>${ourGoals} - ${opponentGoals}</td>
+      <td>${result}</td>
+     </tr>
+    `
    });
-  }
+  });
  });
 
- $("matches").innerHTML=rows.join("")||
- '<tr><td colspan="4">Maç verisi bulunamadı.</td></tr>';
+ rows.sort((a, b) => b.timestamp - a.timestamp);
 
- $("matchNote").textContent=
- "Maç skorları EA maç kayıt yapısı doğrulandıktan sonra eklenecek.";
+ const tableBody = document.querySelector("#matches tbody");
+
+ if (tableBody) {
+  tableBody.innerHTML = rows.map(row => row.html).join("") ||
+   '<tr><td colspan="5">Maç verisi bulunamadı.</td></tr>';
+ }
+
+ const note = $("matchNote");
+
+ if (note) {
+  note.textContent = rows.length
+   ? `${rows.length} maç kaydı listeleniyor.`
+   : "Maç verisi bulunamadı.";
+ }
 }
 
 function renderAll(){
