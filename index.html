@@ -63,6 +63,7 @@ label{font-size:13px;color:#aebbd0}
 .crest-large{width:76px;height:76px;object-fit:contain}
 .opponent-cell{display:flex;align-items:center;gap:10px;min-width:150px}
 .match-team-name{display:block;overflow-wrap:anywhere}
+
 @media(max-width:600px){
  main{padding:11px}
  header{padding:20px 14px}
@@ -190,7 +191,6 @@ ABRAKADABRA ESP
 const CLUB_ID="87430";
 const LOCAL_KEY="abrakadabra_fc27_manual_v1";
 
-/* EA FC CLUB LOGO CDN */
 const CREST_BASE="https://eafc24.content.easports.com/fifa/fltOnlineAssets/24B23FDE-7835-41C2-87A2-F453DFDB2E82/2024/fcweb/crests/256x256/l";
 const CREST_FALLBACK="https://media.contentapi.ea.com/content/dam/eacom/fc/pro-clubs/notfound-crest.png";
 
@@ -205,13 +205,7 @@ const esc=v=>String(v??"-").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 
-/*
-  Logo sıralaması:
-  1. Maç verisindeki TEAM
-  2. teamId
-  3. crestAssetId
-  4. EA yedek logosu
-*/
+/* LOGO ADRESLERİ */
 function crestUrls(club,clubId){
  const ids=[];
  const add=value=>{
@@ -232,7 +226,6 @@ function crestUrls(club,clubId){
 
  const infoCustom=info?.customKit||{};
 
- /* Maçta kullanılan gerçek logo kimliği önceliklidir. */
  add(club?.TEAM);
 
  const selected=String(
@@ -248,7 +241,6 @@ function crestUrls(club,clubId){
   custom?.crestAssetId||
   infoCustom?.crestAssetId;
 
- /* Özel arma seçiliyse özel arma önce denenir. */
  if(selected==="1"){
   add(crestId);
   add(teamId);
@@ -505,8 +497,10 @@ function renderMatches(){
  </tr>
  `).join("")||'<tr><td colspan="4">Maç verisi bulunamadı.</td></tr>';
 
+ const friendlyCount=matchRecords.filter(x=>x.type==="Dostluk").length;
+
  $("matchNote").textContent=matchRecords.length
-  ?`${matchRecords.length} maç kaydı listeleniyor. Detayları görmek için maça dokun.`
+  ?`${matchRecords.length} maç kaydı listeleniyor. Kalıcı dostluk maçı: ${friendlyCount}. Detayları görmek için maça dokun.`
   :"EA verilerinde maç kaydı bulunamadı.";
 
  updateMainLogo();
@@ -651,27 +645,51 @@ function renderAll(){
  renderMatches();
 }
 
+/* EA VERİSİ VE KALICI DOSTLUK MAÇLARI */
 async function loadData(){
  $("status").textContent="Yükleniyor...";
 
  try{
-  const r=await fetch("./data.json?time="+Date.now(),{cache:"no-store"});
-  if(!r.ok)throw Error("HTTP "+r.status);
+  const [dataResponse,archiveResponse]=await Promise.all([
+   fetch("./data.json?time="+Date.now(),{cache:"no-store"}),
+   fetch("./friendly_matches.json?time="+Date.now(),{cache:"no-store"})
+  ]);
 
-  data=await r.json();
+  if(!dataResponse.ok){
+   throw Error("EA verisi yüklenemedi: HTTP "+dataResponse.status);
+  }
+
+  data=await dataResponse.json();
+
+  if(archiveResponse.ok){
+   const archive=await archiveResponse.json();
+
+   data.friendlyMatches=Array.isArray(archive.matches)
+    ?archive.matches
+    :[];
+
+  }else if(archiveResponse.status===404){
+   data.friendlyMatches=data.friendlyMatches||[];
+  }else{
+   throw Error("Dostluk maçları arşivi yüklenemedi: HTTP "+archiveResponse.status);
+  }
 
   renderAll();
 
   $("updated").textContent="Son güncelleme: "+
    (data.updatedAt?new Date(data.updatedAt).toLocaleString("tr-TR"):"Bilinmiyor");
 
-  $("status").textContent="EA verileri yüklendi.";
+  $("status").textContent=
+   "EA verileri ve kalıcı dostluk maçları yüklendi. Toplam dostluk maçı: "+
+   data.friendlyMatches.length;
+
  }catch(e){
   $("status").textContent="Veri yüklenemedi: "+e.message;
   $("updated").textContent="Veri yüklenemedi.";
  }
 }
 
+/* MANUEL OYUNCU EKLEME */
 function addManualPlayer(){
  const name=$("manualName").value.trim();
 
@@ -708,6 +726,7 @@ function deleteManualPlayer(id){
  renderAll();
 }
 
+/* JSON YEDEKLEME */
 function exportBackup(){
  const backup={
   version:1,
