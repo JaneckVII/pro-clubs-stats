@@ -64,6 +64,16 @@ label{font-size:13px;color:#aebbd0}
 .opponent-cell{display:flex;align-items:center;gap:10px;min-width:150px}
 .match-team-name{display:block;overflow-wrap:anywhere}
 
+/* OYUNCU DETAY TASARIMI */
+.player-detail-title{font-size:25px;color:#48e0a0;margin:5px 0}
+.player-detail-subtitle{color:#9eacc0;font-size:13px;margin-bottom:18px}
+.player-detail-section{color:#48e0a0;margin:24px 0 10px}
+.player-detail-card{background:#141e30;border:1px solid #293950;border-radius:12px;padding:18px;margin:12px 0}
+.player-detail-button{background:#263b50;border-color:#3b5975;margin-top:14px;width:100%;color:#48e0a0}
+.player-match-table{min-width:850px}
+.player-match-table th,.player-match-table td{font-size:12px;padding:10px 8px;white-space:nowrap}
+.player-detail-back{margin-bottom:12px}
+
 @media(max-width:600px){
  main{padding:11px}
  header{padding:20px 14px}
@@ -117,6 +127,11 @@ ABRAKADABRA ESP
 <h2>Oyuncular</h2>
 <input id="search" placeholder="Oyuncu ara..." oninput="renderPlayers()">
 <div id="playersList"></div>
+</section>
+
+<section id="playerDetail" class="page">
+<button class="player-detail-back" onclick="backToPlayers()">← Oyunculara Dön</button>
+<div id="playerDetailContent"></div>
 </section>
 
 <section id="matches" class="page">
@@ -197,6 +212,7 @@ const CREST_FALLBACK="https://media.contentapi.ea.com/content/dam/eacom/fc/pro-c
 let data=null;
 let localPlayers=[];
 let matchRecords=[];
+let playerDirectory=[];
 
 const $=id=>document.getElementById(id);
 const n=v=>Number(v)||0;
@@ -205,7 +221,6 @@ const esc=v=>String(v??"-").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 
-/* LOGO ADRESLERİ */
 function crestUrls(club,clubId){
  const ids=[];
  const add=value=>{
@@ -400,7 +415,9 @@ function renderPlayers(){
  String(p.name||"").toLowerCase().includes(q)
  );
 
- $("playersList").innerHTML=list.map(p=>{
+ playerDirectory=list;
+
+ $("playersList").innerHTML=list.map((p,i)=>{
  const manual=!!p.localId;
 
  return `<div class="player-card">
@@ -422,8 +439,169 @@ function renderPlayers(){
  <div class="player-stat"><strong>${n(p.tacklesMade)}</strong><span>Müdahale</span></div>
  <div class="player-stat"><strong>${n(p.manOfTheMatch)}</strong><span>MOTM</span></div>
  </div>
+
+ <button class="player-detail-button" onclick="openPlayer(${i})">
+ İstatistikleri Gör →
+ </button>
  </div>`;
  }).join("")||'<div class="empty">Oyuncu bulunamadı.</div>';
+}
+
+/* OYUNCU DETAY EKRANI */
+
+function normalizedName(value){
+ return String(value||"").trim().toLocaleLowerCase("tr-TR");
+}
+
+function getPlayerMatchHistory(player){
+ const target=normalizedName(player.name);
+ const history=[];
+
+ matchRecords.forEach(item=>{
+  const teamPlayers=item.match?.players?.[CLUB_ID]||{};
+
+  const found=Object.entries(teamPlayers).map(([id,p])=>({
+   id,
+   ...p
+  })).find(p=>
+   normalizedName(p.playername||p.name)===target
+  );
+
+  if(found){
+   history.push({
+    ...item,
+    playerStats:found
+   });
+  }
+ });
+
+ return history;
+}
+
+function playerStat(label,value){
+ return `<div class="player-stat">
+ <strong>${esc(value)}</strong>
+ <span>${esc(label)}</span>
+ </div>`;
+}
+
+function openPlayer(index){
+ const player=playerDirectory[index];
+ if(!player)return;
+
+ const history=getPlayerMatchHistory(player);
+ const manual=!!player.localId;
+
+ const games=n(player.gamesPlayed);
+ const goals=n(player.goals);
+ const assists=n(player.assists);
+ const passes=n(player.passesMade);
+ const tackles=n(player.tacklesMade);
+ const motm=n(player.manOfTheMatch);
+ const rating=n(player.ratingAve);
+
+ const matchRows=history.map(item=>{
+  const p=item.playerStats;
+  const minutes=Math.floor(n(p.secondsPlayed)/60);
+  const passMade=n(p.passesmade);
+  const passAttempts=n(p.passattempts);
+  const passRate=passAttempts
+   ?Math.round(passMade/passAttempts*100)+"%"
+   :"-";
+
+  return `<tr>
+   <td>${esc(item.type)}</td>
+   <td>${esc(item.date)}</td>
+   <td>${esc(item.opponentName)}</td>
+   <td>${item.ourGoals}-${item.opponentGoals}</td>
+   <td>${n(p.rating).toFixed(2)}</td>
+   <td>${n(p.goals)}</td>
+   <td>${n(p.assists)}</td>
+   <td>${n(p.shots)}</td>
+   <td>${passMade}/${passAttempts}</td>
+   <td>${passRate}</td>
+   <td>${n(p.tacklesmade)}</td>
+   <td>${n(p.tackleattempts)}</td>
+   <td>${n(p.saves)}</td>
+   <td>${minutes}</td>
+   <td>${n(p.redcards)}</td>
+   <td>${n(p.mom)===1?"★":"-"}</td>
+  </tr>`;
+ }).join("");
+
+ $("playerDetailContent").innerHTML=`
+ <div class="player-detail-card">
+  <div class="player-detail-title">${esc(player.name)}</div>
+  <div class="player-detail-subtitle">
+   ${esc(player.favoritePosition||"Pozisyon belirtilmemiş")}
+   ${manual?" • Manuel oyuncu":""}
+  </div>
+
+  <h3 class="player-detail-section">Sezon İstatistikleri</h3>
+  <div class="player-stats">
+   ${playerStat("Maç",games)}
+   ${playerStat("Gol",goals)}
+   ${playerStat("Asist",assists)}
+   ${playerStat("Ortalama Rating",rating.toFixed(2))}
+   ${playerStat("Pas",passes)}
+   ${playerStat("Pas İsabeti",n(player.passSuccessRate)+"%")}
+   ${playerStat("Müdahale",tackles)}
+   ${playerStat("MOTM",motm)}
+   ${playerStat("Pozisyon",player.favoritePosition||"-")}
+  </div>
+ </div>
+
+ <h2 class="player-detail-section">Maç Maç Performans</h2>
+ <p class="muted">
+ Bu tablo, mevcut maç kayıtlarında oyuncu adına eşleşen performansları gösterir.
+ </p>
+
+ <div class="panel">
+  <div class="player-stats">
+   ${playerStat("Bulunan maç",history.length)}
+   ${playerStat("Kayıtlı maç",games)}
+   ${playerStat("Bulunamayan kayıt",Math.max(0,games-history.length))}
+  </div>
+ </div>
+
+ <div class="panel tablewrap">
+  <table class="player-match-table">
+   <thead>
+    <tr>
+     <th>Tür</th>
+     <th>Tarih</th>
+     <th>Rakip</th>
+     <th>Skor</th>
+     <th>Rating</th>
+     <th>Gol</th>
+     <th>Asist</th>
+     <th>Şut</th>
+     <th>Pas</th>
+     <th>Pas %</th>
+     <th>Müdahale</th>
+     <th>Müdahale Den.</th>
+     <th>Kurtarış</th>
+     <th>Dakika</th>
+     <th>Kırmızı</th>
+     <th>MOTM</th>
+    </tr>
+   </thead>
+   <tbody>
+    ${matchRows||'<tr><td colspan="16" class="empty">Bu oyuncu için mevcut maç kayıtlarında eşleşen performans bulunamadı.</td></tr>'}
+   </tbody>
+  </table>
+ </div>
+ `;
+
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $("playerDetail").classList.add("active");
+ document.querySelectorAll("#mainNav button").forEach(x=>x.classList.remove("active"));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function backToPlayers(){
+ showPage("players",document.querySelectorAll("#mainNav button")[1]);
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function ranking(id,key){
@@ -500,7 +678,7 @@ function renderMatches(){
  const friendlyCount=matchRecords.filter(x=>x.type==="Dostluk").length;
 
  $("matchNote").textContent=matchRecords.length
-  ?`${matchRecords.length} maç kaydı listeleniyor. Kalıcı dostluk maçı: ${friendlyCount}. Detayları görmek için maça dokun.`
+  ?`${matchRecords.length} maç kaydı listeleniyor. Dostluk maçı: ${friendlyCount}. Detayları görmek için maça dokun.`
   :"EA verilerinde maç kaydı bulunamadı.";
 
  updateMainLogo();
@@ -645,7 +823,7 @@ function renderAll(){
  renderMatches();
 }
 
-/* EA VERİSİ VE KALICI DOSTLUK MAÇLARI */
+/* EA VERİSİ VE DOSTLUK MAÇLARI */
 async function loadData(){
  $("status").textContent="Yükleniyor...";
 
@@ -680,7 +858,7 @@ async function loadData(){
    (data.updatedAt?new Date(data.updatedAt).toLocaleString("tr-TR"):"Bilinmiyor");
 
   $("status").textContent=
-   "EA verileri ve kalıcı dostluk maçları yüklendi. Toplam dostluk maçı: "+
+   "EA verileri ve dostluk maçları yüklendi. Toplam dostluk maçı: "+
    data.friendlyMatches.length;
 
  }catch(e){
