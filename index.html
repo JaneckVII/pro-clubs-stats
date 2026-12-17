@@ -74,6 +74,55 @@ label{font-size:13px;color:#aebbd0}
 .player-match-table th,.player-match-table td{font-size:12px;padding:10px 8px;white-space:nowrap}
 .player-detail-back{margin-bottom:12px}
 
+/* 11 KİŞİLİK KADRO ALANI */
+.team-photo-section{
+ background:#141e30;
+ border:1px solid #293950;
+ border-radius:12px;
+ padding:15px;
+ margin:0 0 20px;
+}
+.team-photo-section h2{
+ color:#48e0a0;
+ text-align:center;
+ margin:5px 0 8px;
+}
+.team-photo-description{
+ text-align:center;
+ color:#9eacc0;
+ font-size:12px;
+ margin:0 0 15px;
+}
+.team-photo-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:10px;
+}
+.team-photo-player{
+ aspect-ratio:1 / 1.15;
+ background:linear-gradient(145deg,#1b3442,#0b1422);
+ border:1px solid #34435b;
+ border-radius:10px;
+ overflow:hidden;
+ position:relative;
+}
+.team-photo-player img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+}
+.team-photo-player span{
+ position:absolute;
+ bottom:0;
+ left:0;
+ right:0;
+ padding:6px 2px;
+ background:rgba(0,0,0,.75);
+ text-align:center;
+ font-size:11px;
+ color:white;
+}
 @media(max-width:600px){
  main{padding:11px}
  header{padding:20px 14px}
@@ -84,6 +133,7 @@ label{font-size:13px;color:#aebbd0}
  .match-score{font-size:32px}
  .match-teams{font-size:14px}
  .crest-large{width:62px;height:62px}
+ .team-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -108,6 +158,27 @@ ABRAKADABRA ESP
 </nav>
 
 <section id="home" class="page active">
+
+<!-- 11 KİŞİLİK TAKIM GÖRSELİ -->
+<div class="team-photo-section">
+<h2>Abrakadabra Esp Kadrosu</h2>
+<p class="team-photo-description">ABRAKADABRA ESP • 11 OYUNCU</p>
+
+<div class="team-photo-grid">
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 1"><span>Oyuncu 1</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 2"><span>Oyuncu 2</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 3"><span>Oyuncu 3</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 4"><span>Oyuncu 4</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 5"><span>Oyuncu 5</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 6"><span>Oyuncu 6</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 7"><span>Oyuncu 7</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 8"><span>Oyuncu 8</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 9"><span>Oyuncu 9</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 10"><span>Oyuncu 10</span></div>
+<div class="team-photo-player"><img src="assets/karakter.png" alt="Oyuncu 11"><span>Oyuncu 11</span></div>
+</div>
+</div>
+
 <h2>Takım İstatistikleri</h2>
 <div class="grid" id="stats"></div>
 <div class="panel">
@@ -568,22 +639,11 @@ function openPlayer(index){
   <table class="player-match-table">
    <thead>
     <tr>
-     <th>Tür</th>
-     <th>Tarih</th>
-     <th>Rakip</th>
-     <th>Skor</th>
-     <th>Rating</th>
-     <th>Gol</th>
-     <th>Asist</th>
-     <th>Şut</th>
-     <th>Pas</th>
-     <th>Pas %</th>
-     <th>Müdahale</th>
-     <th>Müdahale Den.</th>
-     <th>Kurtarış</th>
-     <th>Dakika</th>
-     <th>Kırmızı</th>
-     <th>MOTM</th>
+     <th>Tür</th><th>Tarih</th><th>Rakip</th><th>Skor</th>
+     <th>Rating</th><th>Gol</th><th>Asist</th><th>Şut</th>
+     <th>Pas</th><th>Pas %</th><th>Müdahale</th>
+     <th>Müdahale Den.</th><th>Kurtarış</th><th>Dakika</th>
+     <th>Kırmızı</th><th>MOTM</th>
     </tr>
    </thead>
    <tbody>
@@ -645,16 +705,9 @@ function renderMatches(){
     :"-";
 
    matchRecords.push({
-    type,
-    match,
-    timestamp,
-    date,
-    ourTeam,
-    opponent,
-    opponentId:opponentEntry[0],
-    opponentName,
-    ourGoals,
-    opponentGoals
+    type,match,timestamp,date,ourTeam,opponent,
+    opponentId:opponentEntry[0],opponentName,
+    ourGoals,opponentGoals
    });
   });
  });
@@ -689,8 +742,7 @@ function renderTeamPlayers(clubId,teamName,playerData){
  const players=playerData?.[clubId]||{};
 
  const list=Object.entries(players).map(([playerId,p])=>({
-  id:playerId,
-  ...p
+  id:playerId,...p
  }));
 
  list.sort((a,b)=>{
@@ -734,19 +786,11 @@ function renderTeamPlayers(clubId,teamName,playerData){
   <table class="detail-table">
    <thead>
     <tr>
-     <th>Oyuncu</th>
-     <th>Pozisyon</th>
-     <th>Rating</th>
-     <th>Gol</th>
-     <th>Asist</th>
-     <th>Şut</th>
-     <th>Pas / Deneme</th>
-     <th>Müdahale</th>
-     <th>Müdahale Den.</th>
-     <th>Kurtarış</th>
-     <th>Dakika</th>
-     <th>Kırmızı</th>
-     <th>MOTM</th>
+     <th>Oyuncu</th><th>Pozisyon</th><th>Rating</th>
+     <th>Gol</th><th>Asist</th><th>Şut</th>
+     <th>Pas / Deneme</th><th>Müdahale</th>
+     <th>Müdahale Den.</th><th>Kurtarış</th>
+     <th>Dakika</th><th>Kırmızı</th><th>MOTM</th>
     </tr>
    </thead>
    <tbody>${rows}</tbody>
@@ -765,17 +809,8 @@ function openMatch(index){
  const homeName=item.ourTeam?.details?.name||"ABRAKADABRA ESP";
  const awayName=item.opponentName;
 
- const ourPlayers=renderTeamPlayers(
-  CLUB_ID,
-  homeName,
-  players
- );
-
- const opponentPlayers=renderTeamPlayers(
-  item.opponentId,
-  awayName,
-  players
- );
+ const ourPlayers=renderTeamPlayers(CLUB_ID,homeName,players);
+ const opponentPlayers=renderTeamPlayers(item.opponentId,awayName,players);
 
  $("matchDetailContent").innerHTML=`
  <div class="panel">
