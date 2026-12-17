@@ -6,6 +6,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abrakadabra Esp | FC 27</title>
 <style>
+.player-card{
+  background:#141f2e;
+  border:1px solid #263449;
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:12px;
+}
+.player-card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+.player-card-name{
+  font-size:17px;
+  font-weight:bold;
+  color:#48e0a0;
+  overflow-wrap:anywhere;
+}
+.player-stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+.player-stat{
+  background:#0d1724;
+  border-radius:8px;
+  padding:10px 5px;
+  text-align:center;
+  min-width:0;
+}
+.player-stat strong{
+  display:block;
+  font-size:19px;
+  color:#48e0a0;
+  overflow-wrap:anywhere;
+}
+.player-stat span{
+  display:block;
+  color:#91a0b3;
+  font-size:11px;
+  margin-top:4px;
+}
 *{box-sizing:border-box}
 body{margin:0;background:#090e18;color:#f4f6fc;font-family:Arial,sans-serif}
 header{padding:25px 18px;background:linear-gradient(120deg,#123c3b,#17223e)}
