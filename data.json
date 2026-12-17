@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-16T23:47:53.311888+00:00",
+  "updatedAt": "2026-12-17T00:37:51.762653+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1275,12 +1275,12 @@
       {
         "name": "7H-MTeksen",
         "proPos": "14",
-        "gamesPlayed": "407",
-        "goals": "87",
+        "gamesPlayed": "409",
+        "goals": "88",
         "assists": "173",
         "manOfTheMatch": "94",
         "ratingAve": "7.8",
-        "prevGoals": "0",
+        "prevGoals": "1",
         "favoritePosition": "midfielder"
       },
       {
@@ -1528,7 +1528,7 @@
       {
         "name": "c1garanzinho",
         "proPos": "14",
-        "gamesPlayed": "948",
+        "gamesPlayed": "950",
         "goals": "140",
         "assists": "450",
         "manOfTheMatch": "37",
@@ -2689,7 +2689,7 @@
           "details": {
             "name": "Yam Yam FC",
             "clubId": 52289,
-            "regionId": 5457221,
+            "regionId": 4539733,
             "teamId": 181,
             "customKit": {
               "stadName": "1. Kademe Stady",
@@ -15416,7 +15416,7 @@
       "matchId": "249524769300327",
       "timestamp": 1797120600,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "days"
       },
       "clubs": {
