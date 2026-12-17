@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abrakadabra Esp | FC 27</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e18;color:#f4f6fc;font-family:Arial,sans-serif}
+header{padding:25px 18px;background:linear-gradient(120deg,#123c3b,#17223e)}
+header h1{margin:0;font-size:26px}
+header p{color:#c0ceda;margin:8px 0 0}
+main{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow-x:auto;margin-bottom:20px}
+button{background:#182337;border:1px solid #34435b;color:white;padding:12px 16px;border-radius:9px;cursor:pointer}
+button.active,.primary{background:#38d99b;color:#07140e;border-color:#38d99b}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.card{background:#141e30;border:1px solid #293950;border-radius:12px;padding:17px}
+.card small{color:#9eacc0;display:block;margin-bottom:10px}
+.card strong{font-size:27px}
+.panel{background:#141e30;border:1px solid #293950;border-radius:12px;padding:15px;margin:14px 0}
+h2{font-size:20px}
+.muted{color:#9eacc0;font-size:13px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #293950;font-size:13px}
+th{color:#9eacc0}
+input{padding:12px;background:#090e18;color:white;border:1px solid #34435b;border-radius:8px;width:100%;margin:8px 0}
+footer{text-align:center;color:#8493a9;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>ABRAKADABRA ESP</h1>
+<p>FC 27 • PRO CLUBS</p>
+<p id="updated">Veriler yükleniyor...</p>
+</header>
+<main>
+<nav>
+<button class="active" onclick="showPage('home',this)">Genel Bakış</button>
+<button onclick="showPage('players',this)">Oyuncular</button>
+<button onclick="showPage('matches',this)">Maçlar</button>
+<button onclick="showPage('rankings',this)">Sıralamalar</button>
+<button onclick="showPage('management',this)">Yönetim</button>
+</nav>
+
+<section id="home" class="page active">
+<h2>Takım İstatistikleri</h2>
+<div class="grid" id="stats"></div>
+<div class="panel">
+<h2>Takım Bilgileri</h2>
+<div id="info" class="muted">Yükleniyor...</div>
+</div>
+<div class="panel tablewrap">
+<h2>En İyi Oyuncular</h2>
+<table><thead><tr><th>Oyuncu</th><th>Maç</th><th>Gol</th><th>Asist</th><th>Rating</th></tr></thead>
+<tbody id="topPlayers"></tbody></table>
+</div>
+</section>
+
+<section id="players" class="page">
+<h2>Oyuncular</h2>
+<input id="search" placeholder="Oyuncu ara..." oninput="renderPlayers()">
+<div class="panel tablewrap">
+<table><thead><tr><th>EA Kullanıcı Adı</th><th>Mevki</th><th>Maç</th><th>Gol</th><th>Asist</th><th>Rating</th><th>Pas</th><th>Pas %</th><th>Müdahale</th><th>MOTM</th></tr></thead>
+<tbody id="players"></tbody></table>
+</div>
+</section>
+
+<section id="matches" class="page">
+<h2>Maç Geçmişi</h2>
+<div class="panel tablewrap">
+<table><thead><tr><th>Tür</th><th>Tarih</th><th>Rakip</th><th>Skor</th></tr></thead>
+<tbody id="matches"></tbody></table>
+</div>
+<p class="muted" id="matchNote"></p>
+</section>
+
+<section id="rankings" class="page">
+<h2>Gol Sıralaması</h2>
+<div class="panel tablewrap"><table><thead><tr><th>#</th><th>Oyuncu</th><th>Gol</th></tr></thead><tbody id="goals"></tbody></table></div>
+<h2>Asist Sıralaması</h2>
+<div class="panel tablewrap"><table><thead><tr><th>#</th><th>Oyuncu</th><th>Asist</th></tr></thead><tbody id="assists"></tbody></table></div>
+<h2>MOTM Sıralaması</h2>
+<div class="panel tablewrap"><table><thead><tr><th>#</th><th>Oyuncu</th><th>MOTM</th></tr></thead><tbody id="motm"></tbody></table></div>
+</section>
+
+<section id="management" class="page">
+<h2>Yönetim</h2>
+<div class="panel">
+<p>Takım: Abrakadabra Esp</p>
+<p>Club ID: 87430</p>
+<p>Platform: common-gen5</p>
+<button class="primary" onclick="loadData()">EA Verilerini Yenile</button>
+<p id="status" class="muted"></p>
+</div>
+<div class="panel">
+<h3>JSON Yedekleme</h3>
+<button onclick="exportBackup()">Yedek indir</button>
+<input type="file" id="backupFile" accept=".json">
+<button onclick="importBackup()">Yedeği yükle</button>
+</div>
+</section>
+</main>
+<footer>Abrakadabra Esp • FC 27</footer>
+
+<script>
+const CLUB_ID="87430";
+let data=null;
+const $=id=>document.getElementById(id);
+const n=v=>Number(v)||0;
+const esc=v=>String(v??"-").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function members(){
+ if(Array.isArray(data?.players?.members))return data.players.members;
+ if(Array.isArray(data?.players))return data.players;
+ return [];
+}
+function overall(){
+ return Array.isArray(data?.overall)?data.overall[0]||{}:data?.overall||{};
+}
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+ btn.classList.add("active");
+}
+function renderHome(){
+ const o=overall();
+ const g=n(o.gamesPlayed),w=n(o.wins);
+ const stats=[
+ ["Maç",g],["Galibiyet",w],["Beraberlik",n(o.ties)],
+ ["Mağlubiyet",n(o.losses)],["Atılan Gol",n(o.goals)],
+ ["Yenilen Gol",n(o.goalsAgainst)],
+ ["Galibiyet %",g?Math.round(w/g*100)+"%":"0%"],
+ ["Skill Rating",n(o.skillRating)]
+ ];
+ $("stats").innerHTML=stats.map(x=>`<div class="card"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join("");
+ $("info").innerHTML=`En iyi lig: ${esc(o.bestDivision)}<br>Yükselme: ${n(o.promotions)}<br>Küme düşme: ${n(o.relegations)}<br>Galibiyet serisi: ${n(o.wstreak)}<br>Yenilmezlik serisi: ${n(o.unbeatenstreak)}<br>Playoff maçları: ${n(o.gamesPlayedPlayoff)}`;
+ $("topPlayers").innerHTML=[...members()].sort((a,b)=>n(b.goals)-n(a.goals)).slice(0,5).map(p=>`<tr><td>${esc(p.name)}</td><td>${n(p.gamesPlayed)}</td><td>${n(p.goals)}</td><td>${n(p.assists)}</td><td>${esc(p.ratingAve)}</td></tr>`).join("");
+}
+function renderPlayers(){
+ const q=($("search").value||"").toLowerCase();
+ $("players").innerHTML=members().filter(p=>String(p.name||"").toLowerCase().includes(q)).map(p=>`<tr>
+ <td>${esc(p.name)}</td><td>${esc(p.favoritePosition)}</td><td>${n(p.gamesPlayed)}</td>
+ <td>${n(p.goals)}</td><td>${n(p.assists)}</td><td>${esc(p.ratingAve)}</td>
+ <td>${n(p.passesMade)}</td><td>${n(p.passSuccessRate)}%</td>
+ <td>${n(p.tacklesMade)}</td><td>${n(p.manOfTheMatch)}</td></tr>`).join("");
+}
+function ranking(id,key){
+ $(""+id).innerHTML=[...members()].sort((a,b)=>n(b[key])-n(a[key])).map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td>${n(p[key])}</td></tr>`).join("");
+}
+function renderMatches(){
+ const types=[["Lig",data?.leagueMatches],["Playoff",data?.playoffMatches],["Dostluk",data?.friendlyMatches]];
+ let rows=[];
+ types.forEach(([type,list])=>{
+  if(Array.isArray(list))list.forEach(m=>{
+   let date=m.timestamp||m.date||m.matchDate||"-";
+   rows.push(`<tr><td>${type}</td><td>${esc(String(date).slice(0,16))}</td><td>${esc(m.opponentName||m.opponent||"EA kayıt şeması kontrol edilecek")}</td><td>-</td></tr>`);
+  });
+ });
+ $("matches").innerHTML=rows.join("")||'<tr><td colspan="4">Maç verisi bulunamadı.</td></tr>';
+ $("matchNote").textContent="Maç skorları EA maç kayıt yapısı doğrulandıktan sonra eklenecek.";
+}
+function renderAll(){
+ renderHome();renderPlayers();ranking("goals","goals");ranking("assists","assists");ranking("motm","manOfTheMatch");renderMatches();
+}
+async function loadData(){
+ $("status").textContent="Yükleniyor...";
+ try{
+  const r=await fetch("./data.json?time="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  data=await r.json();
+  renderAll();
+  $("updated").textContent="Son güncelleme: "+(data.updatedAt?new Date(data.updatedAt).toLocaleString("tr-TR"):"Bilinmiyor");
+  $("status").textContent="EA verileri yüklendi.";
+ }catch(e){
+  $("status").textContent="Veri yüklenemedi: "+e.message;
+  $("updated").textContent="Veri yüklenemedi.";
+ }
+}
+function exportBackup(){
+ if(!data){alert("Önce verileri yükle.");return}
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="abrakadabra-yedek.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importBackup(){
+ const file=$("backupFile").files[0];
+ if(!file){alert("Önce yedek dosyasını seç.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{data=JSON.parse(reader.result);renderAll();alert("Yedek yüklendi.");}
+  catch(e){alert("Geçersiz JSON dosyası.");}
+ };
+ reader.readAsText(file);
+}
+loadData();
+</script>
+</body>
+</html>
