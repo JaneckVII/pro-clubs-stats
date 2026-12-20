@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-20T21:54:22.920191+00:00",
+  "updatedAt": "2026-12-20T22:53:48.714729+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1455,20 +1455,20 @@
       {
         "name": "Canovic1905",
         "proPos": "25",
-        "gamesPlayed": "188",
-        "goals": "259",
-        "assists": "72",
-        "manOfTheMatch": "44",
+        "gamesPlayed": "190",
+        "goals": "264",
+        "assists": "73",
+        "manOfTheMatch": "46",
         "ratingAve": "7.9",
-        "prevGoals": "3",
+        "prevGoals": "2",
         "favoritePosition": "forward"
       },
       {
         "name": "7H-MTeksen",
         "proPos": "14",
-        "gamesPlayed": "420",
+        "gamesPlayed": "422",
         "goals": "91",
-        "assists": "180",
+        "assists": "181",
         "manOfTheMatch": "95",
         "ratingAve": "7.8",
         "prevGoals": "0",
@@ -1499,7 +1499,7 @@
       {
         "name": "alpersengur",
         "proPos": "5",
-        "gamesPlayed": "211",
+        "gamesPlayed": "213",
         "goals": "17",
         "assists": "11",
         "manOfTheMatch": "12",
@@ -1565,12 +1565,12 @@
       {
         "name": "JaneckVII",
         "proPos": "25",
-        "gamesPlayed": "487",
-        "goals": "145",
-        "assists": "246",
+        "gamesPlayed": "489",
+        "goals": "146",
+        "assists": "251",
         "manOfTheMatch": "76",
         "ratingAve": "7.6",
-        "prevGoals": "1",
+        "prevGoals": "0",
         "favoritePosition": "forward"
       },
       {
@@ -1752,12 +1752,12 @@
       {
         "name": "c1garanzinho",
         "proPos": "14",
-        "gamesPlayed": "983",
+        "gamesPlayed": "985",
         "goals": "144",
-        "assists": "470",
+        "assists": "473",
         "manOfTheMatch": "37",
         "ratingAve": "7.1",
-        "prevGoals": "1",
+        "prevGoals": "0",
         "favoritePosition": "midfielder"
       },
       {
@@ -1796,9 +1796,9 @@
       {
         "name": "Halilbjk23",
         "proPos": "25",
-        "gamesPlayed": "359",
+        "gamesPlayed": "361",
         "goals": "185",
-        "assists": "201",
+        "assists": "202",
         "manOfTheMatch": "72",
         "ratingAve": "7.5",
         "prevGoals": "0",
@@ -1850,7 +1850,7 @@
       "matchId": "266806364220169",
       "timestamp": 1797793250,
       "timeAgo": {
-        "number": 2,
+        "number": 3,
         "unit": "hours"
       },
       "clubs": {
@@ -2534,7 +2534,7 @@
       "matchId": "266248408450406",
       "timestamp": 1797779636,
       "timeAgo": {
-        "number": 6,
+        "number": 7,
         "unit": "hours"
       },
       "clubs": {
@@ -3300,7 +3300,7 @@
       "matchId": "266160424990455",
       "timestamp": 1797777908,
       "timeAgo": {
-        "number": 7,
+        "number": 8,
         "unit": "hours"
       },
       "clubs": {
@@ -4107,7 +4107,7 @@
       "matchId": "265958917040019",
       "timestamp": 1797776821,
       "timeAgo": {
-        "number": 7,
+        "number": 8,
         "unit": "hours"
       },
       "clubs": {
@@ -4791,7 +4791,7 @@
       "matchId": "266106444450243",
       "timestamp": 1797775639,
       "timeAgo": {
-        "number": 7,
+        "number": 8,
         "unit": "hours"
       },
       "clubs": {
@@ -5475,7 +5475,7 @@
       "matchId": "265830963240267",
       "timestamp": 1797774702,
       "timeAgo": {
-        "number": 8,
+        "number": 9,
         "unit": "hours"
       },
       "clubs": {
@@ -6159,7 +6159,7 @@
       "matchId": "266178078180251",
       "timestamp": 1797773758,
       "timeAgo": {
-        "number": 8,
+        "number": 9,
         "unit": "hours"
       },
       "clubs": {
@@ -7570,7 +7570,7 @@
       "matchId": "266924701460467",
       "timestamp": 1797799684,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "hours"
       },
       "clubs": {
@@ -7591,7 +7591,7 @@
           "details": {
             "name": "Fenerbahçe",
             "clubId": 11715,
-            "regionId": 4539733,
+            "regionId": 5457221,
             "teamId": 326,
             "customKit": {
               "stadName": "1. Kademe Stady",
@@ -8664,7 +8664,7 @@
       "matchId": "266760941090483",
       "timestamp": 1797798336,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "hours"
       },
       "clubs": {
@@ -9758,7 +9758,7 @@
       "matchId": "267104024780055",
       "timestamp": 1797796897,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "hours"
       },
       "clubs": {
@@ -10852,7 +10852,7 @@
       "matchId": "266966276120093",
       "timestamp": 1797795765,
       "timeAgo": {
-        "number": 2,
+        "number": 3,
         "unit": "hours"
       },
       "clubs": {
@@ -11946,7 +11946,7 @@
       "matchId": "266704800330417",
       "timestamp": 1797795564,
       "timeAgo": {
-        "number": 2,
+        "number": 3,
         "unit": "hours"
       },
       "clubs": {
@@ -13040,7 +13040,7 @@
       "matchId": "266964018140412",
       "timestamp": 1797794398,
       "timeAgo": {
-        "number": 2,
+        "number": 3,
         "unit": "hours"
       },
       "clubs": {
