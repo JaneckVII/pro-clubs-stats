@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-20T20:50:26.730494+00:00",
+  "updatedAt": "2026-12-20T21:00:25.104323+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -5475,7 +5475,7 @@
       "matchId": "265830963240267",
       "timestamp": 1797774702,
       "timeAgo": {
-        "number": 6,
+        "number": 7,
         "unit": "hours"
       },
       "clubs": {
@@ -7570,7 +7570,7 @@
       "matchId": "266924701460467",
       "timestamp": 1797799684,
       "timeAgo": {
-        "number": 1,
+        "number": 12,
         "unit": "minutes"
       },
       "clubs": {
@@ -8664,7 +8664,7 @@
       "matchId": "266760941090483",
       "timestamp": 1797798336,
       "timeAgo": {
-        "number": 24,
+        "number": 34,
         "unit": "minutes"
       },
       "clubs": {
@@ -9758,7 +9758,7 @@
       "matchId": "267104024780055",
       "timestamp": 1797796897,
       "timeAgo": {
-        "number": 48,
+        "number": 58,
         "unit": "minutes"
       },
       "clubs": {
@@ -14134,7 +14134,7 @@
       "matchId": "261712564760220",
       "timestamp": 1797627023,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "days"
       },
       "clubs": {
@@ -16302,7 +16302,7 @@
           "details": {
             "name": "FC BIG BANG",
             "clubId": 54496,
-            "regionId": 1397052722,
+            "regionId": 5457221,
             "teamId": 91,
             "customKit": {
               "stadName": "1. Kademe Stady",
