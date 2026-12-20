@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-20T21:00:25.104323+00:00",
+  "updatedAt": "2026-12-20T21:54:22.920191+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1455,20 +1455,20 @@
       {
         "name": "Canovic1905",
         "proPos": "25",
-        "gamesPlayed": "187",
-        "goals": "256",
-        "assists": "71",
-        "manOfTheMatch": "43",
+        "gamesPlayed": "188",
+        "goals": "259",
+        "assists": "72",
+        "manOfTheMatch": "44",
         "ratingAve": "7.9",
-        "prevGoals": "0",
+        "prevGoals": "3",
         "favoritePosition": "forward"
       },
       {
         "name": "7H-MTeksen",
         "proPos": "14",
-        "gamesPlayed": "419",
+        "gamesPlayed": "420",
         "goals": "91",
-        "assists": "178",
+        "assists": "180",
         "manOfTheMatch": "95",
         "ratingAve": "7.8",
         "prevGoals": "0",
@@ -1499,9 +1499,9 @@
       {
         "name": "alpersengur",
         "proPos": "5",
-        "gamesPlayed": "210",
+        "gamesPlayed": "211",
         "goals": "17",
-        "assists": "10",
+        "assists": "11",
         "manOfTheMatch": "12",
         "ratingAve": "7.4",
         "prevGoals": "0",
@@ -1565,12 +1565,12 @@
       {
         "name": "JaneckVII",
         "proPos": "25",
-        "gamesPlayed": "486",
-        "goals": "144",
-        "assists": "243",
-        "manOfTheMatch": "75",
+        "gamesPlayed": "487",
+        "goals": "145",
+        "assists": "246",
+        "manOfTheMatch": "76",
         "ratingAve": "7.6",
-        "prevGoals": "0",
+        "prevGoals": "1",
         "favoritePosition": "forward"
       },
       {
@@ -1752,12 +1752,12 @@
       {
         "name": "c1garanzinho",
         "proPos": "14",
-        "gamesPlayed": "982",
-        "goals": "143",
+        "gamesPlayed": "983",
+        "goals": "144",
         "assists": "470",
         "manOfTheMatch": "37",
         "ratingAve": "7.1",
-        "prevGoals": "0",
+        "prevGoals": "1",
         "favoritePosition": "midfielder"
       },
       {
@@ -1795,14 +1795,14 @@
       },
       {
         "name": "Halilbjk23",
-        "proPos": "14",
-        "gamesPlayed": "358",
+        "proPos": "25",
+        "gamesPlayed": "359",
         "goals": "185",
         "assists": "201",
         "manOfTheMatch": "72",
         "ratingAve": "7.5",
         "prevGoals": "0",
-        "favoritePosition": "midfielder"
+        "favoritePosition": "forward"
       },
       {
         "name": "MuradNabi777",
@@ -1839,9 +1839,9 @@
       }
     ],
     "positionCount": {
-      "midfielder": 11,
+      "midfielder": 10,
       "goalkeeper": 4,
-      "forward": 12,
+      "forward": 13,
       "defender": 9
     }
   },
@@ -1850,7 +1850,7 @@
       "matchId": "266806364220169",
       "timestamp": 1797793250,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "hours"
       },
       "clubs": {
@@ -2534,7 +2534,7 @@
       "matchId": "266248408450406",
       "timestamp": 1797779636,
       "timeAgo": {
-        "number": 5,
+        "number": 6,
         "unit": "hours"
       },
       "clubs": {
@@ -3300,7 +3300,7 @@
       "matchId": "266160424990455",
       "timestamp": 1797777908,
       "timeAgo": {
-        "number": 6,
+        "number": 7,
         "unit": "hours"
       },
       "clubs": {
@@ -4107,7 +4107,7 @@
       "matchId": "265958917040019",
       "timestamp": 1797776821,
       "timeAgo": {
-        "number": 6,
+        "number": 7,
         "unit": "hours"
       },
       "clubs": {
@@ -4791,7 +4791,7 @@
       "matchId": "266106444450243",
       "timestamp": 1797775639,
       "timeAgo": {
-        "number": 6,
+        "number": 7,
         "unit": "hours"
       },
       "clubs": {
@@ -5475,7 +5475,7 @@
       "matchId": "265830963240267",
       "timestamp": 1797774702,
       "timeAgo": {
-        "number": 7,
+        "number": 8,
         "unit": "hours"
       },
       "clubs": {
@@ -6159,7 +6159,7 @@
       "matchId": "266178078180251",
       "timestamp": 1797773758,
       "timeAgo": {
-        "number": 7,
+        "number": 8,
         "unit": "hours"
       },
       "clubs": {
@@ -7570,8 +7570,8 @@
       "matchId": "266924701460467",
       "timestamp": 1797799684,
       "timeAgo": {
-        "number": 12,
-        "unit": "minutes"
+        "number": 1,
+        "unit": "hours"
       },
       "clubs": {
         "11715": {
@@ -8664,8 +8664,8 @@
       "matchId": "266760941090483",
       "timestamp": 1797798336,
       "timeAgo": {
-        "number": 34,
-        "unit": "minutes"
+        "number": 1,
+        "unit": "hours"
       },
       "clubs": {
         "87430": {
@@ -9758,8 +9758,8 @@
       "matchId": "267104024780055",
       "timestamp": 1797796897,
       "timeAgo": {
-        "number": 58,
-        "unit": "minutes"
+        "number": 1,
+        "unit": "hours"
       },
       "clubs": {
         "87430": {
@@ -10852,7 +10852,7 @@
       "matchId": "266966276120093",
       "timestamp": 1797795765,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "hours"
       },
       "clubs": {
@@ -11946,7 +11946,7 @@
       "matchId": "266704800330417",
       "timestamp": 1797795564,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "hours"
       },
       "clubs": {
@@ -13040,7 +13040,7 @@
       "matchId": "266964018140412",
       "timestamp": 1797794398,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "hours"
       },
       "clubs": {
