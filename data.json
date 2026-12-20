@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-20T22:53:48.714729+00:00",
+  "updatedAt": "2026-12-20T23:47:13.742840+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1565,12 +1565,12 @@
       {
         "name": "JaneckVII",
         "proPos": "25",
-        "gamesPlayed": "489",
-        "goals": "146",
-        "assists": "251",
+        "gamesPlayed": "492",
+        "goals": "147",
+        "assists": "254",
         "manOfTheMatch": "76",
         "ratingAve": "7.6",
-        "prevGoals": "0",
+        "prevGoals": "1",
         "favoritePosition": "forward"
       },
       {
@@ -1850,7 +1850,7 @@
       "matchId": "266806364220169",
       "timestamp": 1797793250,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "hours"
       },
       "clubs": {
@@ -2534,7 +2534,7 @@
       "matchId": "266248408450406",
       "timestamp": 1797779636,
       "timeAgo": {
-        "number": 7,
+        "number": 8,
         "unit": "hours"
       },
       "clubs": {
@@ -3300,7 +3300,7 @@
       "matchId": "266160424990455",
       "timestamp": 1797777908,
       "timeAgo": {
-        "number": 8,
+        "number": 9,
         "unit": "hours"
       },
       "clubs": {
@@ -4107,7 +4107,7 @@
       "matchId": "265958917040019",
       "timestamp": 1797776821,
       "timeAgo": {
-        "number": 8,
+        "number": 9,
         "unit": "hours"
       },
       "clubs": {
@@ -4791,7 +4791,7 @@
       "matchId": "266106444450243",
       "timestamp": 1797775639,
       "timeAgo": {
-        "number": 8,
+        "number": 9,
         "unit": "hours"
       },
       "clubs": {
@@ -6159,7 +6159,7 @@
       "matchId": "266178078180251",
       "timestamp": 1797773758,
       "timeAgo": {
-        "number": 9,
+        "number": 10,
         "unit": "hours"
       },
       "clubs": {
@@ -8664,7 +8664,7 @@
       "matchId": "266760941090483",
       "timestamp": 1797798336,
       "timeAgo": {
-        "number": 2,
+        "number": 3,
         "unit": "hours"
       },
       "clubs": {
@@ -9758,7 +9758,7 @@
       "matchId": "267104024780055",
       "timestamp": 1797796897,
       "timeAgo": {
-        "number": 2,
+        "number": 3,
         "unit": "hours"
       },
       "clubs": {
@@ -10852,7 +10852,7 @@
       "matchId": "266966276120093",
       "timestamp": 1797795765,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "hours"
       },
       "clubs": {
@@ -11946,7 +11946,7 @@
       "matchId": "266704800330417",
       "timestamp": 1797795564,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "hours"
       },
       "clubs": {
@@ -13040,7 +13040,7 @@
       "matchId": "266964018140412",
       "timestamp": 1797794398,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "hours"
       },
       "clubs": {
