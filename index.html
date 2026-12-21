@@ -101,6 +101,15 @@ label{font-size:13px;color:#aebbd0}
 .face-slot.has-photo::after{display:none}
 .face-slot.has-photo img{display:block}
 
+/* OYUNCU TÜM İSTATİSTİKLER */
+.player-extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0}
+.player-extra-item{background:#0b1422;border:1px solid #26364d;border-radius:8px;padding:10px;min-width:0}
+.player-extra-item strong{display:block;color:#48e0a0;font-size:15px;overflow-wrap:anywhere}
+.player-extra-item span{display:block;color:#91a0b3;font-size:11px;margin-top:5px}
+.player-extra-match{margin:10px 0;padding:12px;background:#0b1422;border-radius:9px}
+.player-raw-details{margin:12px 0;background:#0b1422;border:1px solid #293950;border-radius:9px;padding:12px}
+.player-raw-details summary{cursor:pointer;color:#48e0a0;font-weight:bold}
+
 @media(max-width:600px){
  main{padding:11px}
  header{padding:20px 14px}
@@ -579,6 +588,83 @@ function playerStat(label,value){
  </div>`;
 }
 
+const PLAYER_FIELD_LABELS={
+ name:"Oyuncu adı",gamesPlayed:"Oynanan maç",winRate:"Galibiyet oranı",
+ goals:"Gol",assists:"Asist",cleanSheetsDef:"Defans temiz sayfa",
+ cleanSheetsGK:"Kaleci temiz sayfa",shotSuccessRate:"Şut başarı oranı",
+ passesMade:"Yapılan pas",passSuccessRate:"Pas başarı oranı",
+ ratingAve:"Ortalama rating",tacklesMade:"Yapılan müdahale",
+ tackleSuccessRate:"Müdahale başarı oranı",proName:"Pro adı",
+ proPos:"Pro pozisyonu",proStyle:"Oyun stili",proHeight:"Boy",
+ proNationality:"Uyruk",proOverall:"Pro genel reyting",
+ proOverallStr:"Pro genel reyting (metin)",manOfTheMatch:"Maçın oyuncusu (MOTM)",
+ redCards:"Kırmızı kart",favoritePosition:"Tercih edilen pozisyon",
+ prevGoals:"Önceki dönem golleri",prevGoals1:"Önceki dönem gol 1",
+ prevGoals2:"Önceki dönem gol 2",prevGoals3:"Önceki dönem gol 3",
+ prevGoals4:"Önceki dönem gol 4",prevGoals5:"Önceki dönem gol 5",
+ prevGoals6:"Önceki dönem gol 6",prevGoals7:"Önceki dönem gol 7",
+ prevGoals8:"Önceki dönem gol 8",prevGoals9:"Önceki dönem gol 9",
+ prevGoals10:"Önceki dönem gol 10"
+};
+
+const MATCH_FIELD_LABELS={
+ SCORE:"Maç skoru",archetypeid:"Archetype ID",assists:"Asist",
+ ballDiveSaves:"Yatarak kurtarış",cleansheetsany:"Temiz sayfa (genel)",
+ cleansheetsdef:"Defans temiz sayfa",cleansheetsgk:"Kaleci temiz sayfa",
+ crossSaves:"Orta kurtarışı",gameTime:"Oyun süresi",
+ goals:"Gol",goalsconceded:"Yenilen gol",goodDirectionSaves:"Yön kurtarışı",
+ losses:"Mağlubiyet",mom:"Maçın oyuncusu",namespace:"Namespace",
+ parrySaves:"Çelme/parry kurtarışı",passattempts:"Pas denemesi",
+ passesmade:"Başarılı pas",playername:"Oyuncu adı",pos:"Pozisyon",
+ punchSaves:"Yumrukla uzaklaştırma",rating:"Maç ratingi",
+ realtimegame:"Gerçek oyun süresi",realtimeidle:"Boşta geçen gerçek süre",
+ redcards:"Kırmızı kart",reflexSaves:"Refleks kurtarışı",saves:"Kurtarış",
+ secondsPlayed:"Sahada geçirilen saniye",shots:"Şut",
+ tackleattempts:"Müdahale denemesi",tacklesmade:"Başarılı müdahale",
+ userResult:"Oyuncu sonucu",vproattr:"Virtual Pro özellik verisi",
+ vprohackreason:"VPro doğrulama alanı",wins:"Galibiyet"
+};
+
+function playerFieldLabel(key){
+ if(PLAYER_FIELD_LABELS[key])return PLAYER_FIELD_LABELS[key];
+ if(MATCH_FIELD_LABELS[key])return MATCH_FIELD_LABELS[key];
+ return key;
+}
+
+function playerExtraItem(label,value){
+ if(value===undefined||value===null||value==="")return "";
+ let shown=value;
+ if(typeof value==="object")shown=JSON.stringify(value);
+ return '<div class="player-extra-item"><strong>'+esc(shown)+'</strong><span>'+esc(label)+'</span></div>';
+}
+
+function renderPlayerExtendedData(player,history){
+ const careerList=Array.isArray(data?.career?.members)?data.career.members:[];
+ const career=careerList.find(p=>normalizedName(p.name)===normalizedName(player.name));
+
+ const seasonFields=Object.entries(player).filter(([key,value])=>
+  key!=="localId"&&value!==undefined&&value!==null&&value!==""
+ );
+
+ const careerFields=career?Object.entries(career):[];
+
+ const matchBlocks=history.map((item,index)=>{
+  const stats=item.playerStats||{};
+  const fields=Object.entries(stats).filter(([key,value])=>value!==undefined&&value!==null&&value!=="");
+
+  return '<div class="player-extra-match"><strong>'+esc(item.type)+' • '+esc(item.date)+' • '+esc(item.opponentName)+'</strong>'+
+   '<div class="player-extra-grid">'+fields.map(([key,value])=>playerExtraItem(playerFieldLabel(key),value)).join("")+'</div></div>';
+ }).join("");
+
+ return '<div class="player-detail-card"><h3 class="player-detail-section">EA Sezon Verilerinin Tamamı</h3>'+
+  '<div class="player-extra-grid">'+seasonFields.map(([key,value])=>playerExtraItem(playerFieldLabel(key),value)).join("")+'</div></div>'+
+  (career?'<div class="player-detail-card"><h3 class="player-detail-section">Kariyer İstatistikleri</h3><div class="player-extra-grid">'+
+   careerFields.map(([key,value])=>playerExtraItem(playerFieldLabel(key),value)).join("")+'</div></div>':
+   '<div class="player-detail-card"><h3 class="player-detail-section">Kariyer İstatistikleri</h3><p class="muted">Bu oyuncu için data.json içinde kariyer kaydı bulunamadı.</p></div>')+
+  '<div class="player-detail-card"><h3 class="player-detail-section">Maç Bazında Tüm EA Alanları</h3>'+
+  (matchBlocks||'<p class="muted">Eşleşen maç kaydı yok.</p>')+'</div>';
+}
+
 function openPlayer(index){
  const player=playerDirectory[index];
  if(!player)return;
@@ -675,6 +761,8 @@ function openPlayer(index){
   </table>
  </div>
  `;
+
+ $("playerDetailContent").insertAdjacentHTML("beforeend",renderPlayerExtendedData(player,history));
 
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  $("playerDetail").classList.add("active");
