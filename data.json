@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-21T19:28:51.260004+00:00",
+  "updatedAt": "2026-12-21T19:51:46.774336+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1441,12 +1441,12 @@
       {
         "name": "ismailbcr525",
         "proPos": "5",
-        "gamesPlayed": "64",
-        "goals": "74",
-        "assists": "48",
+        "gamesPlayed": "65",
+        "goals": "76",
+        "assists": "49",
         "manOfTheMatch": "6",
         "ratingAve": "7.6",
-        "prevGoals": "1",
+        "prevGoals": "2",
         "favoritePosition": "defender"
       },
       {
@@ -1771,12 +1771,12 @@
       {
         "name": "dorukzinboi",
         "proPos": "14",
-        "gamesPlayed": "89",
-        "goals": "68",
-        "assists": "109",
+        "gamesPlayed": "90",
+        "goals": "70",
+        "assists": "110",
         "manOfTheMatch": "12",
         "ratingAve": "7.3",
-        "prevGoals": "0",
+        "prevGoals": "2",
         "favoritePosition": "midfielder"
       },
       {
@@ -1803,7 +1803,7 @@
       "matchId": "269194717190177",
       "timestamp": 1797879695,
       "timeAgo": {
-        "number": 26,
+        "number": 50,
         "unit": "minutes"
       },
       "clubs": {
@@ -8412,7 +8412,7 @@
       "matchId": "269326506310434",
       "timestamp": 1797881164,
       "timeAgo": {
-        "number": 1,
+        "number": 23,
         "unit": "minutes"
       },
       "clubs": {
@@ -9506,7 +9506,7 @@
       "matchId": "266924701460467",
       "timestamp": 1797799684,
       "timeAgo": {
-        "number": 22,
+        "number": 23,
         "unit": "hours"
       },
       "clubs": {
@@ -12788,8 +12788,8 @@
       "matchId": "266966276120093",
       "timestamp": 1797795765,
       "timeAgo": {
-        "number": 23,
-        "unit": "hours"
+        "number": 1,
+        "unit": "days"
       },
       "clubs": {
         "87430": {
@@ -13882,8 +13882,8 @@
       "matchId": "266704800330417",
       "timestamp": 1797795564,
       "timeAgo": {
-        "number": 23,
-        "unit": "hours"
+        "number": 1,
+        "unit": "days"
       },
       "clubs": {
         "25265": {
