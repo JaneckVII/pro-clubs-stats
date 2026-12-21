@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-21T22:49:05.356803+00:00",
+  "updatedAt": "2026-12-21T23:43:56.490236+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1529,9 +1529,9 @@
       {
         "name": "JaneckVII",
         "proPos": "14",
-        "gamesPlayed": "497",
+        "gamesPlayed": "499",
         "goals": "147",
-        "assists": "254",
+        "assists": "255",
         "manOfTheMatch": "76",
         "ratingAve": "7.6",
         "prevGoals": "0",
@@ -1771,12 +1771,12 @@
       {
         "name": "dorukzinboi",
         "proPos": "14",
-        "gamesPlayed": "91",
-        "goals": "74",
-        "assists": "116",
+        "gamesPlayed": "94",
+        "goals": "78",
+        "assists": "126",
         "manOfTheMatch": "12",
         "ratingAve": "7.3",
-        "prevGoals": "4",
+        "prevGoals": "1",
         "favoritePosition": "midfielder"
       },
       {
@@ -1803,7 +1803,7 @@
       "matchId": "269194717190177",
       "timestamp": 1797879695,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "hours"
       },
       "clubs": {
@@ -8412,7 +8412,7 @@
       "matchId": "269620303530382",
       "timestamp": 1797886414,
       "timeAgo": {
-        "number": 1,
+        "number": 2,
         "unit": "hours"
       },
       "clubs": {
@@ -9506,7 +9506,7 @@
       "matchId": "269608084730483",
       "timestamp": 1797884422,
       "timeAgo": {
-        "number": 2,
+        "number": 3,
         "unit": "hours"
       },
       "clubs": {
@@ -10600,7 +10600,7 @@
       "matchId": "269270764030348",
       "timestamp": 1797882979,
       "timeAgo": {
-        "number": 2,
+        "number": 3,
         "unit": "hours"
       },
       "clubs": {
@@ -11694,7 +11694,7 @@
       "matchId": "269326506310434",
       "timestamp": 1797881164,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "hours"
       },
       "clubs": {
@@ -12809,7 +12809,7 @@
           "details": {
             "name": "Fenerbahçe",
             "clubId": 11715,
-            "regionId": 5457221,
+            "regionId": 5457237,
             "teamId": 326,
             "customKit": {
               "stadName": "1. Kademe Stady",
