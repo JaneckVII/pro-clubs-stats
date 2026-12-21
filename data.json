@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-21T16:55:42.602163+00:00",
+  "updatedAt": "2026-12-21T17:50:19.451681+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1361,7 +1361,7 @@
       {
         "name": "JarviSS35",
         "proPos": "5",
-        "gamesPlayed": "143",
+        "gamesPlayed": "144",
         "goals": "30",
         "assists": "40",
         "manOfTheMatch": "18",
@@ -1636,7 +1636,7 @@
       {
         "name": "Cagann_1905",
         "proPos": "5",
-        "gamesPlayed": "380",
+        "gamesPlayed": "381",
         "goals": "138",
         "assists": "51",
         "manOfTheMatch": "71",
@@ -1669,9 +1669,9 @@
       {
         "name": "c1garanzinho",
         "proPos": "14",
-        "gamesPlayed": "988",
+        "gamesPlayed": "989",
         "goals": "144",
-        "assists": "474",
+        "assists": "475",
         "manOfTheMatch": "37",
         "ratingAve": "7.1",
         "prevGoals": "0",
@@ -1756,7 +1756,7 @@
       "matchId": "266806364220169",
       "timestamp": 1797793250,
       "timeAgo": {
-        "number": 21,
+        "number": 22,
         "unit": "hours"
       },
       "clubs": {
@@ -7476,7 +7476,7 @@
       "matchId": "266924701460467",
       "timestamp": 1797799684,
       "timeAgo": {
-        "number": 20,
+        "number": 21,
         "unit": "hours"
       },
       "clubs": {
@@ -8570,7 +8570,7 @@
       "matchId": "266760941090483",
       "timestamp": 1797798336,
       "timeAgo": {
-        "number": 20,
+        "number": 21,
         "unit": "hours"
       },
       "clubs": {
@@ -9664,7 +9664,7 @@
       "matchId": "267104024780055",
       "timestamp": 1797796897,
       "timeAgo": {
-        "number": 20,
+        "number": 21,
         "unit": "hours"
       },
       "clubs": {
@@ -10758,7 +10758,7 @@
       "matchId": "266966276120093",
       "timestamp": 1797795765,
       "timeAgo": {
-        "number": 21,
+        "number": 22,
         "unit": "hours"
       },
       "clubs": {
@@ -11852,7 +11852,7 @@
       "matchId": "266704800330417",
       "timestamp": 1797795564,
       "timeAgo": {
-        "number": 21,
+        "number": 22,
         "unit": "hours"
       },
       "clubs": {
@@ -12946,7 +12946,7 @@
       "matchId": "266964018140412",
       "timestamp": 1797794398,
       "timeAgo": {
-        "number": 21,
+        "number": 22,
         "unit": "hours"
       },
       "clubs": {
