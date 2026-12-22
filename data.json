@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-22T02:09:57.381110+00:00",
+  "updatedAt": "2026-12-22T02:58:41.776979+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -8412,7 +8412,7 @@
       "matchId": "269620303530382",
       "timestamp": 1797886414,
       "timeAgo": {
-        "number": 5,
+        "number": 6,
         "unit": "hours"
       },
       "clubs": {
@@ -8433,7 +8433,7 @@
           "details": {
             "name": "Türk Legends",
             "clubId": 13459,
-            "regionId": 5457221,
+            "regionId": 5719381,
             "teamId": 1365,
             "customKit": {
               "stadName": "1. Kademe Stady",
@@ -9506,7 +9506,7 @@
       "matchId": "269608084730483",
       "timestamp": 1797884422,
       "timeAgo": {
-        "number": 5,
+        "number": 6,
         "unit": "hours"
       },
       "clubs": {
@@ -10600,7 +10600,7 @@
       "matchId": "269270764030348",
       "timestamp": 1797882979,
       "timeAgo": {
-        "number": 6,
+        "number": 7,
         "unit": "hours"
       },
       "clubs": {
@@ -11694,7 +11694,7 @@
       "matchId": "269326506310434",
       "timestamp": 1797881164,
       "timeAgo": {
-        "number": 6,
+        "number": 7,
         "unit": "hours"
       },
       "clubs": {
