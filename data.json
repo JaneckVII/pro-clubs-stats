@@ -4,7 +4,7 @@
     "clubId": "87430",
     "platform": "common-gen5"
   },
-  "updatedAt": "2026-12-21T23:43:56.490236+00:00",
+  "updatedAt": "2026-12-22T01:11:31.735178+00:00",
   "info": {
     "87430": {
       "name": "ABRAKADABRA ESP",
@@ -1771,12 +1771,12 @@
       {
         "name": "dorukzinboi",
         "proPos": "14",
-        "gamesPlayed": "94",
+        "gamesPlayed": "95",
         "goals": "78",
-        "assists": "126",
+        "assists": "129",
         "manOfTheMatch": "12",
         "ratingAve": "7.3",
-        "prevGoals": "1",
+        "prevGoals": "0",
         "favoritePosition": "midfielder"
       },
       {
@@ -1803,7 +1803,7 @@
       "matchId": "269194717190177",
       "timestamp": 1797879695,
       "timeAgo": {
-        "number": 4,
+        "number": 6,
         "unit": "hours"
       },
       "clubs": {
@@ -8412,7 +8412,7 @@
       "matchId": "269620303530382",
       "timestamp": 1797886414,
       "timeAgo": {
-        "number": 2,
+        "number": 4,
         "unit": "hours"
       },
       "clubs": {
@@ -9506,7 +9506,7 @@
       "matchId": "269608084730483",
       "timestamp": 1797884422,
       "timeAgo": {
-        "number": 3,
+        "number": 4,
         "unit": "hours"
       },
       "clubs": {
@@ -10600,7 +10600,7 @@
       "matchId": "269270764030348",
       "timestamp": 1797882979,
       "timeAgo": {
-        "number": 3,
+        "number": 5,
         "unit": "hours"
       },
       "clubs": {
@@ -11694,7 +11694,7 @@
       "matchId": "269326506310434",
       "timestamp": 1797881164,
       "timeAgo": {
-        "number": 4,
+        "number": 5,
         "unit": "hours"
       },
       "clubs": {
